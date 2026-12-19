@@ -6,7 +6,7 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>BLOXVERSE 3D — 7 Игр в стиле Roblox</title>
+    <title>BLOXVERSE 3D — 12 Игр в стиле Roblox</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet">
@@ -361,8 +361,8 @@
             </button>
         </div>
 
-        <!-- Панель выбора оружия / инструментов (для Шутера и Ледяного пика) -->
-        <div id="hotbarContainer" class="hidden fixed bottom-16 sm:bottom-14 left-1/2 -translate-x-1/2 pointer-events-auto flex items-center gap-2 glass-panel p-1.5 rounded-2xl border border-white/15">
+        <!-- Панель выбора оружия / инструментов / блоков -->
+        <div id="hotbarContainer" class="hidden fixed bottom-16 sm:bottom-14 left-1/2 -translate-x-1/2 pointer-events-auto flex items-center gap-1.5 sm:gap-2 glass-panel p-1.5 rounded-2xl border border-white/15 max-w-[96vw] overflow-x-auto custom-scroll">
         </div>
 
         <!-- Подсказка управления для ПК внизу экрана -->
@@ -447,7 +447,7 @@
                     <div class="font-game font-black text-lg sm:text-2xl tracking-tight bg-gradient-to-r from-white via-sky-200 to-cyan-400 bg-clip-text text-transparent">
                         BLOXVERSE
                     </div>
-                    <div class="text-[9px] sm:text-[10px] text-slate-400 font-bold -mt-1">7 УНИКАЛЬНЫХ 3D-РЕЖИМОВ</div>
+                    <div class="text-[9px] sm:text-[10px] text-slate-400 font-bold -mt-1">12 УНИКАЛЬНЫХ 3D-РЕЖИМОВ</div>
                 </div>
             </div>
 
@@ -485,7 +485,7 @@
         <!-- Контент вкладок -->
         <main class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-6 max-w-7xl w-full mx-auto">
 
-            <!-- ВКЛАДКА 1: КАТАЛОГ ИЗ 7 ИГР -->
+            <!-- ВКЛАДКА 1: КАТАЛОГ ИЗ 12 ИГР -->
             <section id="tab-games" class="tab-content space-y-4">
                 <div class="glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border border-sky-500/25">
                     <div class="flex items-center gap-3 text-center sm:text-left">
@@ -493,6 +493,7 @@
                         <div>
                             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                                 <span class="text-[11px] font-bold text-cyan-300 bg-cyan-500/15 px-2.5 py-0.5 rounded-full" id="lobbyDeviceStatus">💻 ПК</span>
+                                <span class="text-[11px] font-black text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-full">12 УНИКАЛЬНЫХ 3D-РЕЖИМОВ</span>
                                 <span class="text-xs text-slate-300">Персонаж: <b id="currentSkinLabel" class="text-white">Роблокс Нубик</b></span>
                             </div>
                             <p class="text-xs text-slate-300 mt-0.5">
@@ -505,7 +506,7 @@
                     </button>
                 </div>
 
-                <!-- Сетка 7 игр -->
+                <!-- Сетка 12 игр -->
                 <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-8"></div>
             </section>
 
@@ -607,7 +608,7 @@
     <script>
         /**
          * ============================================================================
-         * BLOXVERSE 3D — ПОЛНОЭКРАННАЯ ПЛАТФОРМА С 7 ИГРАМИ НА THREE.JS
+         * BLOXVERSE 3D — ПОЛНОЭКРАННАЯ ПЛАТФОРМА С 12 ИГРАМИ НА THREE.JS
          * ============================================================================
          */
 
@@ -639,9 +640,7 @@
                         await docEl.msRequestFullscreen();
                     }
                 }
-            } catch (e) {
-                // В iFrame или Safari может сработать ограничение, продолжаем корректно
-            }
+            } catch (e) {}
 
             if (state.isMobileActive || forceLockLandscape) {
                 try {
@@ -814,11 +813,58 @@
                 this.playTone(870, 'square', 0.9, 0.3, 110);
             }
             fall() { this.playTone(280, 'sawtooth', 0.32, 0.14, 85); }
+            // Новые звуки для BloxCraft, Tycoon, Стеклянного Моста и Юпитера
+            blockPlace() { this.playTone(320, 'triangle', 0.08, 0.16, 480); }
+            blockBreak() {
+                this.playNoise(0.09, 0.18);
+                this.playTone(210, 'square', 0.09, 0.14, 90);
+            }
+            tycoonBuy() {
+                this.playTone(523, 'sine', 0.09, 0.16);
+                setTimeout(() => this.playTone(659, 'sine', 0.09, 0.16), 70);
+                setTimeout(() => this.playTone(784, 'sine', 0.09, 0.16), 140);
+                setTimeout(() => this.playTone(1046, 'triangle', 0.28, 0.2), 210);
+            }
+            glassShatter() {
+                this.playNoise(0.32, 0.32);
+                this.playTone(1800, 'triangle', 0.14, 0.18, 600);
+                setTimeout(() => this.playTone(2400, 'sine', 0.12, 0.12, 900), 40);
+            }
+            laser() {
+                this.playTone(980, 'sawtooth', 0.12, 0.12, 220);
+            }
+            funnyKeyHit() {
+                const r = Math.floor(Math.random() * 5);
+                if (r === 0) {
+                    // Мультяшный пружинный "боинг!"
+                    this.playTone(190, 'sine', 0.28, 0.22, 680);
+                    setTimeout(() => this.playTone(620, 'sine', 0.18, 0.15, 290), 110);
+                } else if (r === 1) {
+                    // Писклявый кряк
+                    this.playTone(740, 'square', 0.09, 0.14, 1180);
+                    setTimeout(() => this.playTone(1100, 'square', 0.11, 0.13, 640), 75);
+                } else if (r === 2) {
+                    // Смешной свист вверх
+                    this.playTone(260, 'triangle', 0.22, 0.2, 1350);
+                } else if (r === 3) {
+                    // Весёлый ксилофонный "дзинь-бум!"
+                    this.playTone(880, 'sine', 0.12, 0.18);
+                    setTimeout(() => this.playTone(1318, 'sine', 0.16, 0.18), 60);
+                    setTimeout(() => this.playTone(1760, 'sine', 0.2, 0.15), 120);
+                } else {
+                    // Металлический "клянг!"
+                    this.playTone(540, 'sawtooth', 0.15, 0.16, 180);
+                    this.playTone(810, 'square', 0.12, 0.12, 420);
+                }
+            }
+            funnyKeyMiss() {
+                this.playTone(300, 'sawtooth', 0.22, 0.16, 110);
+            }
         }
         const sfx = new SoundFX();
 
         // ----------------------------------------------------------------------------
-        // 3. КАТАЛОГ 7 ИГР ПЛАТФОРМЫ
+        // 3. КАТАЛОГ 12 ИГР ПЛАТФОРМЫ
         // ----------------------------------------------------------------------------
         const GAMES = [
             {
@@ -890,6 +936,57 @@
                 emoji: '🎅🕷️',
                 online: '2.2K',
                 desc: 'Найди 4 золотых ключа в тёмном особняке с фонариком, убегая от Деда Мороза-Паука. Осторожно: за дверью Снегурочка-Паук!'
+            },
+            // 5 НОВЫХ 3D-РЕЖИМОВ
+            {
+                id: 'tycoon',
+                title: 'Блокс Tycoon: Моя База',
+                tag: 'TYCOON • БАЗА',
+                tagColor: 'bg-emerald-300 text-slate-950',
+                gradient: 'from-emerald-500 via-teal-600 to-amber-500',
+                emoji: '🏰💰',
+                online: '3.6K',
+                desc: 'Строй башни, завод кристаллов, турель, золотой замок и мега-фонтан! Собирай реальные BloxCoins с конвейера и пассивного дохода!'
+            },
+            {
+                id: 'bloxcraft',
+                title: 'BloxCraft: Мини-Песочница',
+                tag: 'ПЕСОЧНИЦА • 3D',
+                tagColor: 'bg-lime-300 text-slate-950',
+                gradient: 'from-sky-400 via-emerald-600 to-amber-800',
+                emoji: '🧱⛏️',
+                online: '4.1K',
+                desc: 'Мини-остров из блоков со всеми персонажами BLOXVERSE! Ломай и ставь Траву, Землю, Камень, Дерево и Алмазные блоки!'
+            },
+            {
+                id: 'jupiter_keys',
+                title: 'Нападение Ключей: Юпитер',
+                tag: 'ЮПИТЕР • ШУТЕР',
+                tagColor: 'bg-orange-400 text-slate-950',
+                gradient: 'from-orange-500 via-amber-700 to-indigo-950',
+                emoji: '✈️🔑',
+                online: '2.9K',
+                desc: 'Лети на космолёте прямо к гигантскому Юпитеру и отбивайся от волн летающих ключей! Смешные мультяшные звуки и комбо-монеты!'
+            },
+            {
+                id: 'glass_bridge',
+                title: 'Стеклянный Мост 3D',
+                tag: 'ЧЕЛЛЕНДЖ • ВЫСОТА',
+                tagColor: 'bg-cyan-300 text-slate-950',
+                gradient: 'from-cyan-500 via-purple-700 to-slate-950',
+                emoji: '🌉💎',
+                online: '2.6K',
+                desc: '10 пар светящихся стеклянных панелей над неоновой бездной! Угадай закалённое стекло, запомни путь и забери +60 BloxCoins!'
+            },
+            {
+                id: 'moon_parkour',
+                title: 'Лунный Паркур: Гравитация',
+                tag: 'КОСМОС • ПРЫЖКИ',
+                tagColor: 'bg-indigo-300 text-slate-950',
+                gradient: 'from-slate-700 via-indigo-900 to-cyan-800',
+                emoji: '🌙🚀',
+                online: '2.1K',
+                desc: 'Низкая лунная гравитация, огромная Земля в небе, парящие астероиды, батут-кратеры и золотая ракета на финише!'
             }
         ];
 
@@ -1246,6 +1343,35 @@
             return tex;
         }
 
+        function createJupiterTexture() {
+            const canvas = document.createElement('canvas');
+            canvas.width = 512;
+            canvas.height = 256;
+            const ctx = canvas.getContext('2d');
+            const bands = [
+                '#b07d56', '#e3c7a1', '#c97b4b', '#f2dfc4', '#a85d36',
+                '#e8c396', '#b86d43', '#d9b184', '#9e4c2a', '#e6caa3',
+                '#c47e4f', '#f0ddc0', '#a66238', '#c89b70'
+            ];
+            const bandH = canvas.height / bands.length;
+            bands.forEach((col, i) => {
+                ctx.fillStyle = col;
+                ctx.fillRect(0, i * bandH, canvas.width, bandH + 2);
+            });
+            // Большое Красное Пятно
+            ctx.fillStyle = '#b93822';
+            ctx.beginPath();
+            ctx.ellipse(320, 160, 48, 22, 0.08, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = '#d65a38';
+            ctx.beginPath();
+            ctx.ellipse(320, 160, 32, 13, 0.08, 0, Math.PI * 2);
+            ctx.fill();
+            const tex = new THREE.CanvasTexture(canvas);
+            tex.needsUpdate = true;
+            return tex;
+        }
+
         function buildRobloxCharacter(skinOrConfig, enableShadow = true) {
             const skin = typeof skinOrConfig === 'string'
                 ? (SKINS.find(s => s.id === skinOrConfig) || SKINS[0])
@@ -1554,7 +1680,7 @@
             renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
             scene = new THREE.Scene();
-            camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.15, 380);
+            camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.15, 420);
 
             const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.72);
             hemiLight.name = 'hemiLight';
@@ -1689,6 +1815,15 @@
                 head.position.z = 0.95;
                 tool.add(handle, head);
                 setHeldItem(tool);
+            } else if (g === 'bloxcraft') {
+                const bIdx = modeData.selectedBlockIdx || 0;
+                const bInfo = modeData.blockTypes ? modeData.blockTypes[bIdx] : { color: 0x4ade80 };
+                const miniBlock = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.45, 0.45, 0.45),
+                    new THREE.MeshStandardMaterial({ color: bInfo.color, roughness: 0.6 })
+                );
+                miniBlock.position.set(0, 0.05, 0.35);
+                setHeldItem(miniBlock);
             } else if (g === 'horror') {
                 const torch = new THREE.Group();
                 const body = new THREE.Mesh(
@@ -1797,7 +1932,7 @@
         }
 
         // ----------------------------------------------------------------------------
-        // 9. ПОСТРОЕНИЕ КАЖДОЙ ИЗ 7 ИГР
+        // 9. ПОСТРОЕНИЕ КАЖДОЙ ИЗ 12 ИГР
         // ----------------------------------------------------------------------------
         function buildGameWorld(gameId) {
             state.currentGame = gameId;
@@ -1813,10 +1948,18 @@
             playerFlashlight.intensity = 0;
             camera.fov = 62;
             camera.updateProjectionMatrix();
+            camState.distance = 9.5;
+            camState.pitch = 0.34;
+            camState.yaw = 0;
 
             const hemi = scene.getObjectByName('hemiLight');
             if (hemi) hemi.intensity = 0.72;
             dirLight.intensity = 0.95;
+
+            if (playerRig) {
+                playerRig.root.visible = true;
+                playerRig.root.scale.set(1, 1, 1);
+            }
 
             document.getElementById('horrorEndingOverlay').classList.add('hidden');
             document.getElementById('horrorEndingOverlay').classList.remove('horror-flash');
@@ -1846,34 +1989,27 @@
                     addCoin(x, y + 1.4, z);
                 }
 
-                // Чекпоинт 2 с крутящимся препятствием
                 addPlatform(0, 4.8, -37, 14, 1.2, 14, '#34d399', 'checkpoint', { stage: 2 });
                 addSpinner(0, 6.0, -37, 11.5, 1.8);
 
-                // МОЩНЫЙ СУПЕР-БАТУТ №1
                 addPlatform(0, 4.9, -47, 6.8, 1.1, 6.8, '#22c55e', 'bounce', { powerY: 27, forwardBoost: 15.5 });
                 addCoin(0, 9.5, -53, true);
                 addCoin(0, 13.8, -59, true);
                 addCoin(0, 14.8, -65, true);
 
-                // Чекпоинт 3
                 addPlatform(0, 12.0, -71, 16, 1.4, 16, '#34d399', 'checkpoint', { stage: 3 });
 
-                // Этап 4: Движущиеся платформы
                 addPlatform(0, 12.4, -83, 6.2, 0.9, 6.2, '#38bdf8', 'moving', { axis: 'x', range: 4.0, speed: 1.5, phase: 0 });
                 addCoin(0, 13.8, -83);
                 addPlatform(0, 12.8, -93, 6.2, 0.9, 6.2, '#818cf8', 'moving', { axis: 'x', range: 4.0, speed: 1.6, phase: Math.PI });
                 addCoin(0, 14.2, -93);
 
-                // Чекпоинт 5
                 addPlatform(0, 13.0, -104, 14, 1.2, 14, '#34d399', 'checkpoint', { stage: 5 });
 
-                // МОЩНЫЙ СУПЕР-БАТУТ №2
                 addPlatform(0, 13.1, -113, 6.8, 1.1, 6.8, '#22c55e', 'bounce', { powerY: 29, forwardBoost: 16.5 });
                 addCoin(0, 19.2, -120, true);
                 addCoin(0, 23.8, -127, true);
 
-                // Финишная платформа с золотым кубком (Этап 6)
                 addPlatform(0, 21.5, -136, 18, 1.6, 18, '#fbbf24', 'checkpoint', { stage: 6, isFinish: true });
                 const trophy = new THREE.Mesh(
                     new THREE.CylinderGeometry(1.5, 0.8, 2.8, 16),
@@ -1886,20 +2022,14 @@
             }
 
             // ========================================================================
-            // ИГРА 2: ДЖЕЙЛБРЕЙК (ПОБЕГ ИЗ ТЮРЬМЫ, ГОРОД, РАМПА, СПОРТКАРЫ И КОПЫ)
+            // ИГРА 2: ДЖЕЙЛБРЕЙК
             // ========================================================================
             else if (gameId === 'jailbreak') {
                 scene.background = new THREE.Color(0x60a5fa);
                 scene.fog = new THREE.FogExp2(0x93c5fd, 0.0038);
 
                 modeData = {
-                    escaped: false,
-                    gateOpen: false,
-                    inCar: null,
-                    cars: [],
-                    cops: [],
-                    bankRobbed: false,
-                    sirenTimer: 0
+                    escaped: false, gateOpen: false, inCar: null, cars: [], cops: [], bankRobbed: false, sirenTimer: 0
                 };
 
                 addPlatform(0, -1, -60, 260, 2, 260, '#334155');
@@ -1907,11 +2037,9 @@
                 addPlatform(45, -0.95, -60, 16, 2.02, 220, '#1e293b');
                 addPlatform(-55, -0.92, -115, 44, 2.04, 44, '#22c55e');
 
-                // Трамплин-рампа на главной улице города!
                 const ramp = addPlatform(18, 0.8, -85, 10, 1.4, 14, '#f59e0b', 'bounce', { powerY: 18, forwardBoost: 24 });
                 ramp.mesh.rotation.x = 0.25;
 
-                // Тюрьма
                 addPlatform(0, -0.9, 2, 42, 2.05, 36, '#64748b');
                 addPlatform(-20, 4, 2, 1.5, 10, 36, '#475569');
                 addPlatform(20, 4, 2, 1.5, 10, 36, '#475569');
@@ -1922,7 +2050,6 @@
                 const gatePlat = addPlatform(0, 3.8, -15.5, 9, 8.5, 1.2, '#ef4444', 'jail_gate');
                 modeData.gatePlat = gatePlat;
 
-                // Здания большого города + Банк
                 const buildingColors = ['#3b82f6', '#6366f1', '#0ea5e9', '#8b5cf6', '#ec4899', '#14b8a6'];
                 const buildings = [
                     [-32, -55, 22, 28, 22, 0],
@@ -1994,9 +2121,7 @@
                 modeData.cars.push(createCar(8, -24, 0x00f5d4, false));
                 modeData.cars.push(createCar(45, -75, 0xfacc15, false));
 
-                const copCar1 = createCar(-25, -35, 0x1e293b, true);
-                const copCar2 = createCar(35, -85, 0x1e293b, true);
-                modeData.copCars = [copCar1, copCar2];
+                modeData.copCars = [createCar(-25, -35, 0x1e293b, true), createCar(35, -85, 0x1e293b, true)];
 
                 for (let i = 0; i < 4; i++) {
                     const copRig = buildRobloxCharacter({
@@ -2015,18 +2140,14 @@
             }
 
             // ========================================================================
-            // ИГРА 3: УКРАДИ ЯЙЦО (КУРИЦА -> ВОЛК -> МЕДВЕДЬ -> ДРАКОН)
+            // ИГРА 3: УКРАДИ ЯЙЦО
             // ========================================================================
             else if (gameId === 'steal_egg') {
                 scene.background = new THREE.Color(0x7dd3fc);
                 scene.fog = new THREE.FogExp2(0xbae6fd, 0.005);
 
                 modeData = {
-                    playerSpeedStat: 12.0,
-                    carriedEgg: null,
-                    activeChaser: null,
-                    nests: [],
-                    treadmills: []
+                    playerSpeedStat: 12.0, carriedEgg: null, activeChaser: null, nests: [], treadmills: []
                 };
 
                 addPlatform(0, -1, 7, 44, 2, 34, '#22c55e');
@@ -2089,13 +2210,7 @@
                     beast.add(bBody, bHead, eyeL, eyeR);
 
                     levelGroup.add(nestMesh, eggVisual, beast);
-                    modeData.nests.push({
-                        ...tier,
-                        pos: new THREE.Vector3(nx, 0.5, tier.z),
-                        eggVisual,
-                        beast,
-                        beastHome: beast.position.clone()
-                    });
+                    modeData.nests.push({ ...tier, pos: new THREE.Vector3(nx, 0.5, tier.z), eggVisual, beast, beastHome: beast.position.clone() });
                 });
 
                 player.spawnPoint.set(0, 1.5, 4);
@@ -2103,19 +2218,14 @@
             }
 
             // ========================================================================
-            // ИГРА 4: БЛОКС ШУТЕР (4 ОРУЖИЯ + СНАЙПЕРСКИЙ ПРИЦЕЛ + БОТЫ)
+            // ИГРА 4: БЛОКС ШУТЕР
             // ========================================================================
             else if (gameId === 'shooter') {
                 scene.background = new THREE.Color(0x1e293b);
                 scene.fog = new THREE.FogExp2(0x1e293b, 0.007);
 
                 modeData = {
-                    weaponIndex: 0,
-                    kills: 0,
-                    fireCooldown: 0,
-                    isScoped: false,
-                    bullets: [],
-                    bots: [],
+                    weaponIndex: 0, kills: 0, fireCooldown: 0, isScoped: false, bullets: [], bots: [],
                     weapons: [
                         { name: '1. Пистолет', icon: '🔫', damage: 35, cooldown: 0.28, spread: 0.02, pellets: 1, color: 0x38bdf8 },
                         { name: '2. Автомат', icon: '🔥', damage: 22, cooldown: 0.11, spread: 0.06, pellets: 1, color: 0xfacc15 },
@@ -2130,19 +2240,13 @@
                 addPlatform(-48, 4, 0, 2, 10, 98, '#0f172a');
                 addPlatform(48, 4, 0, 2, 10, 98, '#0f172a');
 
-                const covers = [
-                    [-16, 1.5, -16, 8, 3, 2.5, '#ef4444'],
-                    [16, 1.5, -16, 8, 3, 2.5, '#3b82f6'],
-                    [-16, 1.5, 16, 8, 3, 2.5, '#eab308'],
-                    [16, 1.5, 16, 8, 3, 2.5, '#22c55e'],
-                    [0, 2.0, 0, 7, 4, 7, '#6366f1']
-                ];
-                covers.forEach(([cx, cy, cz, cw, ch, cd, col]) => addPlatform(cx, cy, cz, cw, ch, cd, col));
+                [[-16, 1.5, -16, 8, 3, 2.5, '#ef4444'], [16, 1.5, -16, 8, 3, 2.5, '#3b82f6'], [-16, 1.5, 16, 8, 3, 2.5, '#eab308'], [16, 1.5, 16, 8, 3, 2.5, '#22c55e'], [0, 2.0, 0, 7, 4, 7, '#6366f1']]
+                    .forEach(([cx, cy, cz, cw, ch, cd, col]) => addPlatform(cx, cy, cz, cw, ch, cd, col));
 
-                const spawnShooterBot = (idx) => {
-                    const botSkins = ['bacon', 'cyber_ninja', 'pirate', 'mayor'];
-                    const rig = buildRobloxCharacter(botSkins[idx % botSkins.length]);
-                    const angle = (idx / 6) * Math.PI * 2;
+                const botSkins = ['bacon', 'cyber_ninja', 'pirate', 'mayor'];
+                for (let i = 0; i < 6; i++) {
+                    const rig = buildRobloxCharacter(botSkins[i % botSkins.length]);
+                    const angle = (i / 6) * Math.PI * 2;
                     rig.root.position.set(Math.cos(angle) * 32, 0.1, Math.sin(angle) * 32);
                     levelGroup.add(rig.root);
 
@@ -2152,19 +2256,7 @@
                     hpFill.position.set(0, 3.65, 0.02);
                     rig.root.add(hpBg, hpFill);
 
-                    return {
-                        rig,
-                        hpFill,
-                        pos: rig.root.position,
-                        hp: 100,
-                        maxHp: 100,
-                        shootTimer: 1 + Math.random() * 2,
-                        strafeDir: idx % 2 === 0 ? 1 : -1
-                    };
-                };
-
-                for (let i = 0; i < 6; i++) {
-                    modeData.bots.push(spawnShooterBot(i));
+                    modeData.bots.push({ rig, hpFill, pos: rig.root.position, hp: 100, maxHp: 100, shootTimer: 1 + Math.random() * 2, strafeDir: i % 2 === 0 ? 1 : -1 });
                 }
 
                 setupShooterHotbar();
@@ -2174,7 +2266,7 @@
             }
 
             // ========================================================================
-            // ИГРА 5: ОХОТНИК ЗА СОКРОВИЩАМИ (ПЛЯЖ, РАДАР КЛАДА И ЛОПАТЫ)
+            // ИГРА 5: ОХОТНИК ЗА СОКРОВИЩАМИ
             // ========================================================================
             else if (gameId === 'treasure') {
                 scene.background = new THREE.Color(0x38bdf8);
@@ -2188,49 +2280,26 @@
                     spots: []
                 };
 
-                const ocean = new THREE.Mesh(
-                    new THREE.PlaneGeometry(420, 420),
-                    new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.2 })
-                );
+                const ocean = new THREE.Mesh(new THREE.PlaneGeometry(420, 420), new THREE.MeshStandardMaterial({ color: 0x0284c7, roughness: 0.2 }));
                 ocean.rotation.x = -Math.PI / 2;
                 ocean.position.y = -2.2;
                 levelGroup.add(ocean);
 
                 addPlatform(0, -1, -20, 95, 2, 95, '#fde047');
-
-                // Киоск прокачки
                 addPlatform(0, 1.8, 12, 8, 3.6, 5, '#ea580c');
                 addPlatform(0, 4.1, 12, 9.2, 0.8, 6.2, '#facc15');
                 modeData.shopPos = new THREE.Vector3(0, 0.5, 7);
 
-                const spawnDigSpot = () => {
+                for (let i = 0; i < 18; i++) {
                     const x = (Math.random() - 0.5) * 76;
                     const z = -20 + (Math.random() - 0.5) * 76;
-                    const mound = new THREE.Mesh(
-                        new THREE.SphereGeometry(1.35, 12, 8),
-                        new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.9 })
-                    );
+                    const mound = new THREE.Mesh(new THREE.SphereGeometry(1.35, 12, 8), new THREE.MeshStandardMaterial({ color: 0xd97706, roughness: 0.9 }));
                     mound.scale.set(1.2, 0.35, 1.2);
                     mound.position.set(x, 0.05, z);
-
-                    const glint = new THREE.Mesh(
-                        new THREE.OctahedronGeometry(0.28, 0),
-                        new THREE.MeshBasicMaterial({ color: 0xfef08a })
-                    );
+                    const glint = new THREE.Mesh(new THREE.OctahedronGeometry(0.28, 0), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
                     glint.position.set(x, 0.9, z);
                     levelGroup.add(mound, glint);
-
-                    return {
-                        mound,
-                        glint,
-                        pos: new THREE.Vector3(x, 0, z),
-                        digProgress: 0,
-                        rarity: Math.random() > 0.72 ? 'gem' : 'gold'
-                    };
-                };
-
-                for (let i = 0; i < 18; i++) {
-                    modeData.spots.push(spawnDigSpot());
+                    modeData.spots.push({ mound, glint, pos: new THREE.Vector3(x, 0, z), digProgress: 0, rarity: Math.random() > 0.72 ? 'gem' : 'gold' });
                 }
 
                 updateHeldItem();
@@ -2239,33 +2308,23 @@
             }
 
             // ========================================================================
-            // ИГРА 6: ЛЕДЯНОЙ ПИК (ГОРЫ, РАЗРУШИТЕЛЬ ЛЬДА И ВЕРЁВКА С КРЮКОМ)
+            // ИГРА 6: ЛЕДЯНОЙ ПИК
             // ========================================================================
             else if (gameId === 'mountain') {
                 scene.background = new THREE.Color(0xbae6fd);
                 scene.fog = new THREE.FogExp2(0xe0f2fe, 0.0075);
 
-                modeData = {
-                    toolIndex: 0,
-                    iceBlocks: [],
-                    anchors: [],
-                    ropeLine: null
-                };
+                modeData = { toolIndex: 0, iceBlocks: [], anchors: [], ropeLine: null };
 
                 addPlatform(0, -1, 0, 18, 2, 18, '#f8fafc', 'checkpoint', { stage: 1 });
-
                 addPlatform(0, 2.0, -14, 12, 4, 10, '#e0f2fe');
                 const iceWall1 = addPlatform(0, 5.5, -14, 9, 4.5, 2.2, '#38bdf8', 'breakable_ice');
-                iceWall1.mesh.material.transparent = true;
-                iceWall1.mesh.material.opacity = 0.82;
+                iceWall1.mesh.material.transparent = true; iceWall1.mesh.material.opacity = 0.82;
                 modeData.iceBlocks.push(iceWall1);
 
                 addPlatform(0, 11.0, -28, 14, 14, 10, '#cbd5e1', 'checkpoint', { stage: 2 });
                 const addGrappleAnchor = (ax, ay, az) => {
-                    const ring = new THREE.Mesh(
-                        new THREE.TorusGeometry(0.95, 0.2, 10, 20),
-                        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-                    );
+                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.95, 0.2, 10, 20), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
                     ring.position.set(ax, ay, az);
                     levelGroup.add(ring);
                     modeData.anchors.push(new THREE.Vector3(ax, ay, az));
@@ -2273,8 +2332,7 @@
                 addGrappleAnchor(0, 19.2, -23.5);
 
                 const iceWall2 = addPlatform(0, 19.8, -30, 10, 4.5, 2.5, '#0ea5e9', 'breakable_ice');
-                iceWall2.mesh.material.transparent = true;
-                iceWall2.mesh.material.opacity = 0.82;
+                iceWall2.mesh.material.transparent = true; iceWall2.mesh.material.opacity = 0.82;
                 modeData.iceBlocks.push(iceWall2);
 
                 addPlatform(0, 25.0, -45, 16, 18, 12, '#94a3b8', 'checkpoint', { stage: 4 });
@@ -2299,7 +2357,7 @@
             }
 
             // ========================================================================
-            // ИГРА 7: ХОРРОР — КОШМАР ДЕДА МОРОЗА-ПАУКА + СКРИМЕР СНЕГУРОЧКИ-ПАУКА
+            // ИГРА 7: ХОРРОР — ДЕД МОРОЗ-ПАУК
             // ========================================================================
             else if (gameId === 'horror') {
                 scene.background = new THREE.Color(0x05070d);
@@ -2308,12 +2366,7 @@
                 dirLight.intensity = 0.15;
                 playerFlashlight.intensity = 3.5;
 
-                modeData = {
-                    keysFound: 0,
-                    totalKeys: 4,
-                    keys: [],
-                    endingTriggered: false
-                };
+                modeData = { keysFound: 0, totalKeys: 4, keys: [], endingTriggered: false };
 
                 addPlatform(0, -1, -20, 92, 2, 92, '#1e293b');
                 addPlatform(0, 5, 25, 92, 12, 2, '#0f172a');
@@ -2330,23 +2383,11 @@
                 addPlatform(0, 4.2, -65, 8, 8.5, 1.4, '#dc2626', 'horror_exit');
                 modeData.exitDoorPos = new THREE.Vector3(0, 1.5, -62.5);
 
-                const keyPositions = [
-                    [-32, 1.4, 12],
-                    [34, 1.4, -4],
-                    [-32, 1.4, -48],
-                    [32, 1.4, -56]
-                ];
-                keyPositions.forEach(([kx, ky, kz]) => {
+                [[-32, 1.4, 12], [34, 1.4, -4], [-32, 1.4, -48], [32, 1.4, -56]].forEach(([kx, ky, kz]) => {
                     const keyGroup = new THREE.Group();
                     keyGroup.position.set(kx, ky, kz);
-                    const ring = new THREE.Mesh(
-                        new THREE.TorusGeometry(0.45, 0.12, 10, 20),
-                        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-                    );
-                    const stem = new THREE.Mesh(
-                        new THREE.BoxGeometry(0.18, 0.9, 0.12),
-                        new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-                    );
+                    const ring = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.12, 10, 20), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
+                    const stem = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.9, 0.12), new THREE.MeshBasicMaterial({ color: 0xfacc15 }));
                     stem.position.y = -0.6;
                     const glowLight = new THREE.PointLight(0xfacc15, 1.4, 10);
                     keyGroup.add(ring, stem, glowLight);
@@ -2356,81 +2397,383 @@
 
                 const buildSpiderBoss = (isSnegurochka = false) => {
                     const boss = new THREE.Group();
-
-                    const abdomen = new THREE.Mesh(
-                        new THREE.SphereGeometry(1.35, 16, 16),
-                        new THREE.MeshStandardMaterial({ color: isSnegurochka ? 0x1e3a8a : 0x7f1d1d, roughness: 0.5 })
-                    );
+                    const abdomen = new THREE.Mesh(new THREE.SphereGeometry(1.35, 16, 16), new THREE.MeshStandardMaterial({ color: isSnegurochka ? 0x1e3a8a : 0x7f1d1d, roughness: 0.5 }));
                     abdomen.scale.set(1.1, 0.9, 1.4);
                     abdomen.position.set(0, 1.7, -1.25);
                     boss.add(abdomen);
-
-                    const torso = new THREE.Mesh(
-                        new THREE.BoxGeometry(1.4, 1.35, 0.8),
-                        new THREE.MeshStandardMaterial({ color: isSnegurochka ? 0x38bdf8 : 0xdc2626 })
-                    );
+                    const torso = new THREE.Mesh(new THREE.BoxGeometry(1.4, 1.35, 0.8), new THREE.MeshStandardMaterial({ color: isSnegurochka ? 0x38bdf8 : 0xdc2626 }));
                     torso.position.set(0, 2.25, 0.25);
-
                     const headTex = createFaceTexture(isSnegurochka ? 'horror_snegurochka' : 'horror_santa', isSnegurochka ? '#dbeafe' : '#e2e8f0');
                     const headBase = new THREE.MeshStandardMaterial({ color: isSnegurochka ? 0xdbeafe : 0xe2e8f0 });
                     const headFace = new THREE.MeshBasicMaterial({ map: headTex });
-                    const head = new THREE.Mesh(
-                        new THREE.BoxGeometry(1.0, 1.0, 1.0),
-                        [headBase, headBase, headBase, headBase, headFace, headBase]
-                    );
+                    const head = new THREE.Mesh(new THREE.BoxGeometry(1.0, 1.0, 1.0), [headBase, headBase, headBase, headBase, headFace, headBase]);
                     head.position.set(0, 3.4, 0.3);
-
                     if (!isSnegurochka) {
                         const hat = new THREE.Mesh(new THREE.ConeGeometry(0.65, 1.2, 12), new THREE.MeshStandardMaterial({ color: 0xdc2626 }));
-                        hat.position.set(0, 4.35, 0.2);
-                        hat.rotation.x = -0.25;
+                        hat.position.set(0, 4.35, 0.2); hat.rotation.x = -0.25;
                         boss.add(hat);
                     } else {
                         const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.85, 0.55, 0.65, 6), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
                         crown.position.set(0, 4.05, 0.3);
                         boss.add(crown);
                     }
-
-                    // 8 длинных паучьих лап снизу!
                     const legMat = new THREE.MeshStandardMaterial({ color: 0x090d16, roughness: 0.3 });
                     const legs = [];
                     for (let side of [-1, 1]) {
                         for (let i = 0; i < 4; i++) {
                             const legPivot = new THREE.Group();
                             legPivot.position.set(side * 0.7, 1.65, 0.4 - i * 0.55);
-
                             const upper = new THREE.Mesh(new THREE.BoxGeometry(1.9, 0.18, 0.18), legMat);
-                            upper.position.set(side * 0.9, 0.45, 0);
-                            upper.rotation.z = side * 0.45;
-
+                            upper.position.set(side * 0.9, 0.45, 0); upper.rotation.z = side * 0.45;
                             const lower = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.3, 0.18), legMat);
-                            lower.position.set(side * 1.75, -0.35, 0);
-                            lower.rotation.z = -side * 0.22;
-
+                            lower.position.set(side * 1.75, -0.35, 0); lower.rotation.z = -side * 0.22;
                             legPivot.add(upper, lower);
                             boss.add(legPivot);
                             legs.push({ pivot: legPivot, side, index: i });
                         }
                     }
-
                     boss.add(torso, head);
                     return { root: boss, legs };
                 };
 
-                const santaSpider = buildSpiderBoss(false);
-                santaSpider.root.position.set(0, 0, -42);
-                levelGroup.add(santaSpider.root);
-                modeData.santaSpider = santaSpider;
-
-                const snegurochkaSpider = buildSpiderBoss(true);
-                snegurochkaSpider.root.position.set(0, 0, -68);
-                snegurochkaSpider.root.visible = false;
-                levelGroup.add(snegurochkaSpider.root);
-                modeData.snegurochkaSpider = snegurochkaSpider;
+                modeData.santaSpider = buildSpiderBoss(false);
+                modeData.santaSpider.root.position.set(0, 0, -42);
+                levelGroup.add(modeData.santaSpider.root);
+                modeData.snegurochkaSpider = buildSpiderBoss(true);
+                modeData.snegurochkaSpider.root.position.set(0, 0, -68);
+                modeData.snegurochkaSpider.root.visible = false;
+                levelGroup.add(modeData.snegurochkaSpider.root);
 
                 updateHeldItem();
                 player.spawnPoint.set(0, 1.5, 16);
                 showToast('🕷️ Найди 4 ключа и открой дверь! Убегай от Деда Мороза-Паука!', 'border-red-500 text-red-200');
+            }
+
+            // ========================================================================
+            // ИГРА 8: БЛОКС TYCOON: МОЯ БАЗА
+            // ========================================================================
+            else if (gameId === 'tycoon') {
+                scene.background = new THREE.Color(0x52c7ff);
+                scene.fog = new THREE.FogExp2(0x88dcff, 0.0045);
+
+                modeData = {
+                    pendingCash: 0,
+                    incomePerSec: 1,
+                    incomeTimer: 0,
+                    dropperTimer: 0,
+                    nuggets: [],
+                    rotatingTurret: null,
+                    pads: [
+                        { id: 'gen', name: 'Авто-генератор', cost: 15, income: 3, bought: false, x: -12, z: -4, color: 0x22c55e, mesh: null },
+                        { id: 'tower1', name: 'Сторожевая Башня №1', cost: 30, income: 5, bought: false, x: -12, z: -14, color: 0x38bdf8, mesh: null },
+                        { id: 'crystal', name: 'Завод Кристаллов', cost: 55, income: 10, bought: false, x: 12, z: -4, color: 0xa855f7, mesh: null },
+                        { id: 'turret', name: 'Защитная Турель', cost: 80, income: 15, bought: false, x: 12, z: -14, color: 0xf97316, mesh: null },
+                        { id: 'castle', name: 'Золотой Замок', cost: 120, income: 25, bought: false, x: 0, z: -22, color: 0xfacc15, mesh: null },
+                        { id: 'fountain', name: 'Мега-Фонтан BloxCoins', cost: 200, income: 50, bought: false, x: 0, z: 8, color: 0x00f5d4, mesh: null }
+                    ]
+                };
+
+                // Красивый солнечный остров Tycoon
+                addPlatform(0, -1, -4, 64, 2, 64, '#4ade80');
+                addPlatform(0, -0.92, -6, 38, 2.04, 42, '#94a3b8');
+
+                // Конвейер с дроппером в центре базы
+                addPlatform(-3, 0.3, -6, 12, 0.6, 3.2, '#1e293b');
+                addPlatform(-8.5, 2.5, -6, 2.8, 4.4, 3.6, '#f59e0b');
+                modeData.conveyorStart = new THREE.Vector3(-7.0, 1.0, -6);
+
+                // Платформа сбора дохода
+                modeData.collectorPos = new THREE.Vector3(4.5, 0.2, -6);
+                const colRing = new THREE.Mesh(
+                    new THREE.CylinderGeometry(2.6, 2.8, 0.32, 24),
+                    new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.45 })
+                );
+                colRing.position.copy(modeData.collectorPos);
+                levelGroup.add(colRing);
+
+                // Кнопки-пад для покупки зданий
+                modeData.pads.forEach(pad => {
+                    const ring = new THREE.Mesh(
+                        new THREE.CylinderGeometry(2.2, 2.35, 0.28, 20),
+                        new THREE.MeshStandardMaterial({ color: pad.color, emissive: pad.color, emissiveIntensity: 0.35 })
+                    );
+                    ring.position.set(pad.x, 0.2, pad.z);
+                    levelGroup.add(ring);
+                    pad.ringMesh = ring;
+                });
+
+                player.spawnPoint.set(0, 1.5, 16);
+                showToast('🏰 Подходи к светящимся кругам и нажимай [E], чтобы строить базу Tycoon!', 'border-emerald-400 text-emerald-200');
+            }
+
+            // ========================================================================
+            // ИГРА 9: BLOXCRAFT: МИНИ-ПЕСОЧНИЦА (ВОКСЕЛИ + ПЕРСОНАЖ BLOXVERSE)
+            // ========================================================================
+            else if (gameId === 'bloxcraft') {
+                scene.background = new THREE.Color(0x6fd0ff);
+                scene.fog = new THREE.FogExp2(0x9be0ff, 0.008);
+
+                const blockTypes = [
+                    { name: 'Трава', color: '#4ade80' },
+                    { name: 'Земля', color: '#92400e' },
+                    { name: 'Камень', color: '#94a3b8' },
+                    { name: 'Дерево', color: '#b45309' },
+                    { name: 'Алмаз', color: '#00f5d4' }
+                ];
+
+                modeData = {
+                    blockTypes,
+                    selectedBlockIdx: 0,
+                    toolMode: 'place', // 'place' | 'break'
+                    blocks: new Map(),
+                    blockSize: 2.0
+                };
+
+                const placeVoxel = (gx, gy, gz, colorHex, isWater = false) => {
+                    const key = `${gx},${gy},${gz}`;
+                    if (modeData.blocks.has(key)) return;
+                    const bs = modeData.blockSize;
+                    const wx = gx * bs;
+                    const wy = gy * bs;
+                    const wz = gz * bs;
+                    const mat = new THREE.MeshStandardMaterial({
+                        color: colorHex,
+                        roughness: isWater ? 0.15 : 0.75,
+                        transparent: isWater,
+                        opacity: isWater ? 0.72 : 1.0
+                    });
+                    const mesh = new THREE.Mesh(new THREE.BoxGeometry(bs, bs, bs), mat);
+                    mesh.position.set(wx, wy, wz);
+                    mesh.castShadow = !isWater;
+                    mesh.receiveShadow = true;
+                    levelGroup.add(mesh);
+
+                    let pObj = null;
+                    if (!isWater) {
+                        const box = new THREE.Box3().setFromCenterAndSize(
+                            new THREE.Vector3(wx, wy, wz),
+                            new THREE.Vector3(bs, bs, bs)
+                        );
+                        pObj = { mesh, box, type: 'voxel', w: bs, h: bs, d: bs, basePos: mesh.position.clone(), extra: { key }, active: true };
+                        platforms.push(pObj);
+                    }
+                    modeData.blocks.set(key, { gx, gy, gz, mesh, pObj, colorHex });
+                };
+
+                // Генерация мини-острова 16x16
+                for (let x = -7; x <= 7; x++) {
+                    for (let z = -7; z <= 7; z++) {
+                        const isPond = (x >= 2 && x <= 5 && z >= 2 && z <= 4);
+                        placeVoxel(x, -1, z, '#64748b');
+                        if (isPond) {
+                            placeVoxel(x, 0, z, '#0284c7', true);
+                        } else {
+                            placeVoxel(x, 0, z, '#92400e');
+                            const topColor = (Math.abs(x) + Math.abs(z)) % 7 === 0 ? '#22c55e' : '#4ade80';
+                            placeVoxel(x, 1, z, topColor);
+                        }
+                    }
+                }
+                // Два блочных дерева
+                [[-4, -4], [4, -4]].forEach(([tx, tz]) => {
+                    placeVoxel(tx, 2, tz, '#78350f');
+                    placeVoxel(tx, 3, tz, '#78350f');
+                    placeVoxel(tx, 4, tz, '#78350f');
+                    for (let lx = -1; lx <= 1; lx++) {
+                        for (let lz = -1; lz <= 1; lz++) {
+                            placeVoxel(tx + lx, 5, tz + lz, '#16a34a');
+                        }
+                    }
+                    placeVoxel(tx, 6, tz, '#22c55e');
+                });
+
+                setupBloxCraftHotbar();
+                updateHeldItem();
+                player.spawnPoint.set(0, 5.0, 4);
+                showToast('🧱 BloxCraft! [1-5] Выбор блока, [E]/ЛКМ — Ставить или Ломать!', 'border-lime-300 text-lime-100');
+            }
+
+            // ========================================================================
+            // ИГРА 10: НАПАДЕНИЕ КЛЮЧЕЙ: ЮПИТЕР (3D-ШУТЕР НА КОСМОЛЁТЕ)
+            // ========================================================================
+            else if (gameId === 'jupiter_keys') {
+                scene.background = new THREE.Color(0x0b0818);
+                scene.fog = new THREE.FogExp2(0x1b1026, 0.003);
+
+                modeData = {
+                    keysDestroyed: 0,
+                    wave: 1,
+                    combo: 0,
+                    comboTimer: 0,
+                    fireCooldown: 0,
+                    spawnTimer: 0.8,
+                    enemyKeys: [],
+                    lasers: [],
+                    shipX: 0,
+                    shipY: 0
+                };
+
+                // Огромный полосатый Юпитер впереди!
+                const jupiter = new THREE.Mesh(
+                    new THREE.SphereGeometry(55, 36, 28),
+                    new THREE.MeshStandardMaterial({ map: createJupiterTexture(), roughness: 0.8 })
+                );
+                jupiter.position.set(0, 14, -145);
+                levelGroup.add(jupiter);
+                modeData.jupiter = jupiter;
+
+                // Кольцо Юпитера
+                const jRing = new THREE.Mesh(
+                    new THREE.TorusGeometry(74, 2.2, 8, 64),
+                    new THREE.MeshBasicMaterial({ color: 0xf5c896, transparent: true, opacity: 0.45 })
+                );
+                jRing.position.copy(jupiter.position);
+                jRing.rotation.x = Math.PI / 2.2;
+                jRing.rotation.y = 0.2;
+                levelGroup.add(jRing);
+
+                // Звёздное небо
+                const starGeo = new THREE.BufferGeometry();
+                const starPos = [];
+                for (let i = 0; i < 450; i++) {
+                    starPos.push((Math.random() - 0.5) * 260, (Math.random() - 0.5) * 180, -Math.random() * 200);
+                }
+                starGeo.setAttribute('position', new THREE.Float32BufferAttribute(starPos, 3));
+                levelGroup.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.7 })));
+
+                // 3D-самолёт/космолёт игрока (с персонажем BLOXVERSE в кабине!)
+                const ship = new THREE.Group();
+                const fuselage = new THREE.Mesh(
+                    new THREE.BoxGeometry(1.6, 0.9, 4.4),
+                    new THREE.MeshStandardMaterial({ color: 0x0ea5e9, metalness: 0.7, roughness: 0.2 })
+                );
+                const wings = new THREE.Mesh(
+                    new THREE.BoxGeometry(7.2, 0.25, 1.8),
+                    new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.6 })
+                );
+                wings.position.set(0, -0.1, 0.2);
+                const nose = new THREE.Mesh(
+                    new THREE.ConeGeometry(0.85, 2.0, 4),
+                    new THREE.MeshStandardMaterial({ color: 0xf43f5e })
+                );
+                nose.rotation.x = -Math.PI / 2;
+                nose.rotation.y = Math.PI / 4;
+                nose.position.set(0, 0, -3.1);
+                const engineGlow = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.55, 12, 12),
+                    new THREE.MeshBasicMaterial({ color: 0x00f5d4 })
+                );
+                engineGlow.position.set(0, 0, 2.3);
+                ship.add(fuselage, wings, nose, engineGlow);
+                levelGroup.add(ship);
+                modeData.ship = ship;
+
+                if (playerRig) {
+                    playerRig.root.scale.set(0.75, 0.75, 0.75);
+                }
+
+                player.spawnPoint.set(0, 0, 0);
+                showToast('✈️ Сбивай летающие КЛЮЧИ [Пробел / E / ЛКМ]! Впереди Юпитер!', 'border-orange-400 text-orange-200');
+            }
+
+            // ========================================================================
+            // ИГРА 11: СТЕКЛЯННЫЙ МОСТ 3D
+            // ========================================================================
+            else if (gameId === 'glass_bridge') {
+                scene.background = new THREE.Color(0x0f172a);
+                scene.fog = new THREE.FogExp2(0x1e1b4b, 0.008);
+
+                modeData = { panels: [], finished: false };
+
+                // Старт и финиш
+                addPlatform(0, 10, 0, 16, 2, 14, '#38bdf8', 'checkpoint', { stage: 1 });
+                addPlatform(0, 10, -78, 18, 2.2, 16, '#fbbf24', 'checkpoint', { stage: 6, isFinish: true });
+
+                // Неоновые опоры по бокам
+                for (let i = 0; i < 6; i++) {
+                    const pz = -10 - i * 13;
+                    addPlatform(-9.5, -2, pz, 1.4, 34, 1.4, '#a855f7');
+                    addPlatform(9.5, -2, pz, 1.4, 34, 1.4, '#00f5d4');
+                }
+
+                // 10 пар стеклянных панелей
+                for (let i = 0; i < 10; i++) {
+                    const pz = -12 - i * 6.4;
+                    const safeSide = Math.random() < 0.5 ? -1 : 1;
+
+                    [-3.2, 3.2].forEach((px, sideIdx) => {
+                        const isSafe = (sideIdx === 0 && safeSide === -1) || (sideIdx === 1 && safeSide === 1);
+                        const mat = new THREE.MeshStandardMaterial({
+                            color: 0x38bdf8,
+                            emissive: 0x0284c7,
+                            emissiveIntensity: 0.25,
+                            transparent: true,
+                            opacity: 0.62,
+                            roughness: 0.1
+                        });
+                        const mesh = new THREE.Mesh(new THREE.BoxGeometry(5.0, 0.45, 4.8), mat);
+                        mesh.position.set(px, 10.6, pz);
+                        levelGroup.add(mesh);
+
+                        const box = new THREE.Box3().setFromCenterAndSize(
+                            new THREE.Vector3(px, 10.6, pz),
+                            new THREE.Vector3(5.0, 0.45, 4.8)
+                        );
+                        const pObj = { mesh, box, type: isSafe ? 'glass_safe' : 'glass_break', w: 5.0, h: 0.45, d: 4.8, basePos: mesh.position.clone(), extra: { row: i + 1 }, active: true };
+                        platforms.push(pObj);
+                        modeData.panels.push(pObj);
+                    });
+                }
+
+                player.spawnPoint.set(0, 12.5, 0);
+                showToast('🌉 Стеклянный Мост! Выбирай левое или правое стекло и дойди до финиша (+60 🪙)!', 'border-cyan-400 text-cyan-100');
+            }
+
+            // ========================================================================
+            // ИГРА 12: ЛУННЫЙ ПАРКУР: НИЗКАЯ ГРАВИТАЦИЯ
+            // ========================================================================
+            else if (gameId === 'moon_parkour') {
+                scene.background = new THREE.Color(0x060a14);
+                scene.fog = new THREE.FogExp2(0x060a14, 0.0045);
+
+                // Огромная голубая Земля в лунном небе
+                const earth = new THREE.Mesh(
+                    new THREE.SphereGeometry(28, 32, 24),
+                    new THREE.MeshStandardMaterial({ color: 0x2563eb, emissive: 0x1e3a8a, emissiveIntensity: 0.35 })
+                );
+                earth.position.set(-28, 38, -110);
+                levelGroup.add(earth);
+
+                // Лунные звёзды
+                const starGeo = new THREE.BufferGeometry();
+                const sp = [];
+                for (let i = 0; i < 380; i++) {
+                    sp.push((Math.random() - 0.5) * 260, Math.random() * 140 - 10, (Math.random() - 0.5) * 260);
+                }
+                starGeo.setAttribute('position', new THREE.Float32BufferAttribute(sp, 3));
+                levelGroup.add(new THREE.Points(starGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.65 })));
+
+                addPlatform(0, -1, 0, 16, 2, 16, '#94a3b8', 'checkpoint', { stage: 1 });
+                addPlatform(0, 2.5, -18, 8, 1.5, 8, '#cbd5e1');
+                addCoin(0, 5.2, -18, true);
+                addPlatform(5, 6.5, -34, 7.5, 1.5, 7.5, '#64748b');
+                addPlatform(-4, 10.5, -50, 8, 1.5, 8, '#cbd5e1', 'checkpoint', { stage: 3 });
+
+                // Кратер-батут с низкой гравитацией!
+                addPlatform(0, 10.8, -64, 7.5, 1.2, 7.5, '#38bdf8', 'bounce', { powerY: 22, forwardBoost: 15 });
+                addCoin(0, 18.0, -76, true);
+                addPlatform(0, 16.5, -86, 10, 1.6, 10, '#94a3b8', 'moving', { axis: 'x', range: 5.5, speed: 1.2, phase: 0 });
+                addPlatform(0, 21.0, -104, 16, 2, 16, '#fbbf24', 'checkpoint', { stage: 6, isFinish: true });
+
+                // Золотая ракета на финише
+                const rocketBody = new THREE.Mesh(new THREE.CylinderGeometry(1.4, 1.8, 7.5, 16), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85, roughness: 0.15 }));
+                rocketBody.position.set(0, 26, -104);
+                const rocketCone = new THREE.Mesh(new THREE.ConeGeometry(1.45, 3.2, 16), new THREE.MeshStandardMaterial({ color: 0xef4444 }));
+                rocketCone.position.set(0, 31.3, -104);
+                levelGroup.add(rocketBody, rocketCone);
+
+                player.spawnPoint.set(0, 2, 0);
+                showToast('🌙 Лунная гравитация включена! Прыжки в 2.5 раза выше — долети до ракеты!', 'border-indigo-300 text-indigo-100');
             }
 
             respawnPlayer(false);
@@ -2520,6 +2863,39 @@
             });
         }
 
+        function setupBloxCraftHotbar() {
+            const hb = document.getElementById('hotbarContainer');
+            hb.classList.remove('hidden');
+            hb.innerHTML = '';
+
+            // Переключатель режима: Ставить / Ломать
+            const modeBtn = document.createElement('button');
+            const isPlace = modeData.toolMode === 'place';
+            modeBtn.className = `px-3 py-1.5 rounded-xl text-xs font-black transition shrink-0 ${isPlace ? 'bg-emerald-500 text-slate-950' : 'bg-rose-500 text-white'}`;
+            modeBtn.textContent = isPlace ? '🧱 Ставить' : '⛏️ Ломать';
+            modeBtn.onclick = () => {
+                modeData.toolMode = isPlace ? 'break' : 'place';
+                sfx.click();
+                setupBloxCraftHotbar();
+            };
+            hb.appendChild(modeBtn);
+
+            modeData.blockTypes.forEach((bt, idx) => {
+                const active = modeData.selectedBlockIdx === idx;
+                const btn = document.createElement('button');
+                btn.className = `px-2.5 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 shrink-0 ${active ? 'bg-sky-500 text-white shadow-md ring-2 ring-white' : 'bg-slate-800/80 text-slate-300'}`;
+                btn.innerHTML = `<span class="w-3.5 h-3.5 rounded-sm inline-block border border-white/40" style="background:${bt.color}"></span><span class="hidden sm:inline">${idx + 1}. ${bt.name}</span><span class="sm:hidden">${idx + 1}</span>`;
+                btn.onclick = () => {
+                    modeData.selectedBlockIdx = idx;
+                    modeData.toolMode = 'place';
+                    sfx.click();
+                    updateHeldItem();
+                    setupBloxCraftHotbar();
+                };
+                hb.appendChild(btn);
+            });
+        }
+
         // ----------------------------------------------------------------------------
         // 10. УПРАВЛЕНИЕ (ПК И СЕНСОРНОЕ МУЛЬТИТАЧ)
         // ----------------------------------------------------------------------------
@@ -2540,7 +2916,10 @@
             if (!state.isPlaying) return;
             input.keys[e.code] = true;
 
-            if (e.code === 'Space') input.jumpPressed = true;
+            if (e.code === 'Space') {
+                input.jumpPressed = true;
+                if (state.currentGame === 'jupiter_keys') input.actionPressed = true;
+            }
             if (e.code === 'KeyE') {
                 input.actionPressed = true;
                 input.actionHeld = true;
@@ -2556,6 +2935,17 @@
             } else if (state.currentGame === 'mountain') {
                 if (e.code === 'Digit1') { modeData.toolIndex = 0; updateHeldItem(); setupMountainHotbar(); }
                 if (e.code === 'Digit2') { modeData.toolIndex = 1; updateHeldItem(); setupMountainHotbar(); }
+            } else if (state.currentGame === 'bloxcraft') {
+                if (['Digit1', 'Digit2', 'Digit3', 'Digit4', 'Digit5'].includes(e.code)) {
+                    modeData.selectedBlockIdx = parseInt(e.code.replace('Digit', ''), 10) - 1;
+                    modeData.toolMode = 'place';
+                    updateHeldItem();
+                    setupBloxCraftHotbar();
+                }
+                if (e.code === 'KeyQ') {
+                    modeData.toolMode = modeData.toolMode === 'place' ? 'break' : 'place';
+                    setupBloxCraftHotbar();
+                }
             }
         });
 
@@ -2785,6 +3175,65 @@
                 return;
             }
 
+            if (g === 'jupiter_keys') {
+                if (modeData.fireCooldown <= 0) {
+                    modeData.fireCooldown = 0.16;
+                    sfx.laser();
+                    const spawnLaser = (offsetX) => {
+                        const lMesh = new THREE.Mesh(
+                            new THREE.BoxGeometry(0.22, 0.22, 2.4),
+                            new THREE.MeshBasicMaterial({ color: 0x00f5d4 })
+                        );
+                        lMesh.position.set(modeData.shipX + offsetX, modeData.shipY, -2.5);
+                        levelGroup.add(lMesh);
+                        modeData.lasers.push({ mesh: lMesh, life: 2.0 });
+                    };
+                    spawnLaser(-1.4);
+                    spawnLaser(1.4);
+                }
+                return;
+            }
+
+            if (g === 'bloxcraft') {
+                const bs = modeData.blockSize;
+                const dirX = Math.sin(player.yaw);
+                const dirZ = Math.cos(player.yaw);
+                const gx = Math.round((player.pos.x + dirX * 3.0) / bs);
+                const gy = Math.round((player.pos.y + 1.0) / bs);
+                const gz = Math.round((player.pos.z + dirZ * 3.0) / bs);
+                const key = `${gx},${gy},${gz}`;
+
+                if (modeData.toolMode === 'place') {
+                    if (!modeData.blocks.has(key)) {
+                        const bInfo = modeData.blockTypes[modeData.selectedBlockIdx];
+                        const wx = gx * bs, wy = gy * bs, wz = gz * bs;
+                        const mesh = new THREE.Mesh(
+                            new THREE.BoxGeometry(bs, bs, bs),
+                            new THREE.MeshStandardMaterial({ color: bInfo.color, roughness: 0.7 })
+                        );
+                        mesh.position.set(wx, wy, wz);
+                        mesh.castShadow = true; mesh.receiveShadow = true;
+                        levelGroup.add(mesh);
+                        const box = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(wx, wy, wz), new THREE.Vector3(bs, bs, bs));
+                        const pObj = { mesh, box, type: 'voxel', w: bs, h: bs, d: bs, basePos: mesh.position.clone(), extra: { key }, active: true };
+                        platforms.push(pObj);
+                        modeData.blocks.set(key, { gx, gy, gz, mesh, pObj, colorHex: bInfo.color });
+                        sfx.blockPlace();
+                        spawnParticles(mesh.position, bInfo.color, 6, 4);
+                    }
+                } else {
+                    const target = modeData.blocks.get(key) || modeData.blocks.get(`${gx},${gy - 1},${gz}`);
+                    if (target) {
+                        levelGroup.remove(target.mesh);
+                        if (target.pObj) target.pObj.active = false;
+                        modeData.blocks.delete(`${target.gx},${target.gy},${target.gz}`);
+                        sfx.blockBreak();
+                        spawnParticles(target.mesh.position, target.colorHex, 10, 6);
+                    }
+                }
+                return;
+            }
+
             if (g === 'shooter' && modeData.fireCooldown <= 0) {
                 const w = modeData.weapons[modeData.weaponIndex || 0];
                 modeData.fireCooldown = w.cooldown;
@@ -2856,7 +3305,7 @@
         }
 
         // ----------------------------------------------------------------------------
-        // 12. ФИЗИКА И ЛОГИКА ВСЕХ 7 ИГР
+        // 12. ФИЗИКА И ЛОГИКА ВСЕХ 12 ИГР
         // ----------------------------------------------------------------------------
         function setContextPrompt(show, icon = '⚡', text = '', callback = null) {
             const box = document.getElementById('contextPrompt');
@@ -2868,6 +3317,63 @@
             } else {
                 box.classList.add('hidden');
             }
+        }
+
+        function spawnTycoonBuilding(pad) {
+            const grp = new THREE.Group();
+            grp.position.set(pad.x, 0, pad.z);
+
+            if (pad.id === 'gen') {
+                const body = new THREE.Mesh(new THREE.BoxGeometry(3.2, 3.0, 3.2), new THREE.MeshStandardMaterial({ color: 0x22c55e }));
+                body.position.y = 1.5;
+                const coil = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 0.8, 1.8, 12), new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xd97706, emissiveIntensity: 0.4 }));
+                coil.position.y = 3.8;
+                grp.add(body, coil);
+            } else if (pad.id === 'tower1') {
+                const base = new THREE.Mesh(new THREE.CylinderGeometry(1.8, 2.2, 8.5, 8), new THREE.MeshStandardMaterial({ color: 0x38bdf8 }));
+                base.position.y = 4.25;
+                const roof = new THREE.Mesh(new THREE.ConeGeometry(2.4, 2.8, 8), new THREE.MeshStandardMaterial({ color: 0x1e3a8a }));
+                roof.position.y = 9.9;
+                grp.add(base, roof);
+            } else if (pad.id === 'crystal') {
+                const base = new THREE.Mesh(new THREE.BoxGeometry(3.8, 1.2, 3.8), new THREE.MeshStandardMaterial({ color: 0x334155 }));
+                base.position.y = 0.6;
+                const spire = new THREE.Mesh(new THREE.OctahedronGeometry(2.1, 0), new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x7e22ce, emissiveIntensity: 0.65 }));
+                spire.position.y = 3.6;
+                grp.add(base, spire);
+            } else if (pad.id === 'turret') {
+                const stand = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2.0, 3.5, 12), new THREE.MeshStandardMaterial({ color: 0x475569 }));
+                stand.position.y = 1.75;
+                const head = new THREE.Group();
+                head.position.y = 4.0;
+                const dome = new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.4, 2.2), new THREE.MeshStandardMaterial({ color: 0xf97316 }));
+                const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 3.2, 10), new THREE.MeshStandardMaterial({ color: 0x0f172a }));
+                barrel.rotation.x = Math.PI / 2;
+                barrel.position.set(0, 0.1, 1.9);
+                head.add(dome, barrel);
+                grp.add(stand, head);
+                modeData.rotatingTurret = head;
+            } else if (pad.id === 'castle') {
+                const keep = new THREE.Mesh(new THREE.BoxGeometry(6.5, 6.2, 6.5), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.7, roughness: 0.25 }));
+                keep.position.y = 3.1;
+                [[-3, -3], [3, -3], [-3, 3], [3, 3]].forEach(([tx, tz]) => {
+                    const t = new THREE.Mesh(new THREE.CylinderGeometry(1.0, 1.1, 8.8, 10), new THREE.MeshStandardMaterial({ color: 0xf59e0b, metalness: 0.7 }));
+                    t.position.set(tx, 4.4, tz);
+                    grp.add(t);
+                });
+                grp.add(keep);
+            } else if (pad.id === 'fountain') {
+                const basin = new THREE.Mesh(new THREE.CylinderGeometry(3.6, 4.0, 1.2, 24), new THREE.MeshStandardMaterial({ color: 0xe2e8f0 }));
+                basin.position.y = 0.6;
+                const water = new THREE.Mesh(new THREE.CylinderGeometry(3.1, 3.1, 1.35, 24), new THREE.MeshStandardMaterial({ color: 0x00f5d4, emissive: 0x00bbf9, emissiveIntensity: 0.5 }));
+                water.position.y = 0.62;
+                const jet = new THREE.Mesh(new THREE.ConeGeometry(0.8, 4.2, 12), new THREE.MeshBasicMaterial({ color: 0x38bdf8 }));
+                jet.position.y = 3.2;
+                grp.add(basin, water, jet);
+            }
+
+            levelGroup.add(grp);
+            pad.mesh = grp;
         }
 
         function updatePhysics(dt, elapsedTime) {
@@ -2882,6 +3388,132 @@
                     levelGroup.remove(pt.mesh);
                     particles.splice(i, 1);
                 }
+            }
+
+            // ================================================================
+            // СПЕЦИАЛЬНЫЙ ПОЛЁТНЫЙ РЕЖИМ ДЛЯ «НАПАДЕНИЕ КЛЮЧЕЙ: ЮПИТЕР»
+            // ================================================================
+            if (state.currentGame === 'jupiter_keys') {
+                let mx = input.right;
+                let my = input.forward;
+                if (!state.isMobileActive) {
+                    mx = 0; my = 0;
+                    if (input.keys['KeyD'] || input.keys['ArrowRight']) mx += 1;
+                    if (input.keys['KeyA'] || input.keys['ArrowLeft']) mx -= 1;
+                    if (input.keys['KeyW'] || input.keys['ArrowUp']) my += 1;
+                    if (input.keys['KeyS'] || input.keys['ArrowDown']) my -= 1;
+                }
+                modeData.shipX = THREE.MathUtils.clamp(modeData.shipX + mx * 20 * dt, -14, 14);
+                modeData.shipY = THREE.MathUtils.clamp(modeData.shipY + my * 15 * dt, -6, 8);
+
+                if (modeData.ship) {
+                    modeData.ship.position.set(modeData.shipX, modeData.shipY, 0);
+                    modeData.ship.rotation.z = -mx * 0.42;
+                    modeData.ship.rotation.x = my * 0.22;
+                }
+                if (playerRig) {
+                    playerRig.root.position.set(modeData.shipX, modeData.shipY + 0.3, 0.2);
+                    playerRig.root.rotation.y = Math.PI;
+                    animateCharacter(playerRig, elapsedTime, 0, true);
+                }
+                if (modeData.jupiter) {
+                    modeData.jupiter.rotation.y += 0.08 * dt;
+                }
+
+                modeData.fireCooldown = Math.max(0, modeData.fireCooldown - dt);
+                if (input.actionPressed || input.actionHeld) {
+                    input.actionPressed = false;
+                    handlePrimaryAction();
+                }
+
+                // Спавн гигантских 3D-ключей
+                modeData.spawnTimer -= dt;
+                if (modeData.spawnTimer <= 0) {
+                    modeData.spawnTimer = Math.max(0.55, 1.5 - modeData.wave * 0.08);
+                    const keyGrp = new THREE.Group();
+                    const kColors = [0xfacc15, 0x38bdf8, 0xf43f5e, 0xa855f7, 0x00f5d4];
+                    const col = kColors[Math.floor(Math.random() * kColors.length)];
+                    const kMat = new THREE.MeshStandardMaterial({ color: col, emissive: col, emissiveIntensity: 0.35, metalness: 0.8 });
+                    const bow = new THREE.Mesh(new THREE.TorusGeometry(0.9, 0.28, 10, 20), kMat);
+                    const shaft = new THREE.Mesh(new THREE.BoxGeometry(0.4, 2.2, 0.35), kMat);
+                    shaft.position.y = -1.8;
+                    const tooth1 = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.35, 0.35), kMat);
+                    tooth1.position.set(0.45, -2.5, 0);
+                    keyGrp.add(bow, shaft, tooth1);
+                    keyGrp.position.set((Math.random() - 0.5) * 26, (Math.random() - 0.5) * 12, -95);
+                    levelGroup.add(keyGrp);
+                    modeData.enemyKeys.push({ mesh: keyGrp, speed: 24 + modeData.wave * 2.5, color: col });
+                }
+
+                // Обновление лазеров
+                for (let i = modeData.lasers.length - 1; i >= 0; i--) {
+                    const l = modeData.lasers[i];
+                    l.life -= dt;
+                    l.mesh.position.z -= 78 * dt;
+                    let hit = false;
+                    for (let j = modeData.enemyKeys.length - 1; j >= 0; j--) {
+                        const ek = modeData.enemyKeys[j];
+                        if (l.mesh.position.distanceTo(ek.mesh.position) < 2.8) {
+                            hit = true;
+                            sfx.funnyKeyHit();
+                            spawnParticles(ek.mesh.position, ek.color, 14, 12);
+                            levelGroup.remove(ek.mesh);
+                            modeData.enemyKeys.splice(j, 1);
+
+                            modeData.keysDestroyed++;
+                            modeData.combo++;
+                            modeData.comboTimer = 2.5;
+                            state.coins += 5;
+                            saveProgress();
+                            if (modeData.keysDestroyed % 10 === 0) {
+                                modeData.wave++;
+                                showToast(`🚀 ВОЛНА ${modeData.wave}! Ключи летят быстрее!`, 'border-orange-300 text-orange-100');
+                            }
+                            break;
+                        }
+                    }
+                    if (hit || l.life <= 0) {
+                        levelGroup.remove(l.mesh);
+                        modeData.lasers.splice(i, 1);
+                    }
+                }
+
+                // Обновление летящих ключей
+                for (let j = modeData.enemyKeys.length - 1; j >= 0; j--) {
+                    const ek = modeData.enemyKeys[j];
+                    ek.mesh.position.z += ek.speed * dt;
+                    ek.mesh.rotation.z += 2.8 * dt;
+                    ek.mesh.rotation.x += 1.4 * dt;
+
+                    if (ek.mesh.position.distanceTo(new THREE.Vector3(modeData.shipX, modeData.shipY, 0)) < 2.6) {
+                        sfx.funnyKeyMiss();
+                        spawnParticles(ek.mesh.position, 0xef4444, 16, 10);
+                        levelGroup.remove(ek.mesh);
+                        modeData.enemyKeys.splice(j, 1);
+                        player.hp -= 20;
+                        modeData.combo = 0;
+                        showToast('🔑 Ключ задел самолёт! -20 HP', 'border-red-500 text-red-200');
+                        if (player.hp <= 0) {
+                            showToast('💥 Космолёт повреждён! Новая попытка!', 'border-red-500 text-red-100');
+                            player.hp = 100;
+                            modeData.wave = 1;
+                            modeData.keysDestroyed = 0;
+                        }
+                    } else if (ek.mesh.position.z > 14) {
+                        levelGroup.remove(ek.mesh);
+                        modeData.enemyKeys.splice(j, 1);
+                    }
+                }
+
+                if (modeData.comboTimer > 0) {
+                    modeData.comboTimer -= dt;
+                    if (modeData.comboTimer <= 0) modeData.combo = 0;
+                }
+
+                camera.position.set(modeData.shipX * 0.5, modeData.shipY * 0.5 + 4.8, 15.5);
+                camera.lookAt(modeData.shipX * 0.3, modeData.shipY * 0.3, -45);
+                updateHudUI();
+                return;
             }
 
             // Крутящиеся препятствия
@@ -3002,14 +3634,16 @@
 
             if (input.jumpPressed) {
                 if (player.isGrounded) {
-                    player.vel.y = 14.5;
+                    player.vel.y = state.currentGame === 'moon_parkour' ? 13.5 : 14.5;
                     player.isGrounded = false;
                     sfx.jump();
                 }
                 input.jumpPressed = false;
             }
 
-            player.vel.y += -34.0 * dt;
+            // Низкая лунная гравитация для moon_parkour!
+            const gravity = state.currentGame === 'moon_parkour' ? -14.0 : -34.0;
+            player.vel.y += gravity * dt;
 
             player.pos.x += player.vel.x * dt;
             resolveHorizontalCollisions();
@@ -3039,7 +3673,72 @@
             }
 
             // Логика режимов
-            if (state.currentGame === 'jailbreak') {
+            if (state.currentGame === 'tycoon') {
+                modeData.incomeTimer += dt;
+                if (modeData.incomeTimer >= 1.0) {
+                    modeData.incomeTimer = 0;
+                    modeData.pendingCash += modeData.incomePerSec;
+                }
+                if (modeData.rotatingTurret) {
+                    modeData.rotatingTurret.rotation.y += 1.4 * dt;
+                }
+
+                // Анимация золотых самородков на конвейере
+                modeData.dropperTimer += dt;
+                if (modeData.dropperTimer >= 1.6) {
+                    modeData.dropperTimer = 0;
+                    const nug = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.5, 0.65), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.85 }));
+                    nug.position.copy(modeData.conveyorStart);
+                    levelGroup.add(nug);
+                    modeData.nuggets.push(nug);
+                }
+                for (let i = modeData.nuggets.length - 1; i >= 0; i--) {
+                    const n = modeData.nuggets[i];
+                    n.position.x += 4.2 * dt;
+                    if (n.position.x >= 3.2) {
+                        levelGroup.remove(n);
+                        modeData.nuggets.splice(i, 1);
+                    }
+                }
+
+                // Кнопка сбора дохода
+                if (player.pos.distanceTo(modeData.collectorPos) < 3.6 && modeData.pendingCash > 0) {
+                    setContextPrompt(true, '💰', `Собрать доход: +${modeData.pendingCash} 🪙 [E]`, () => {
+                        state.coins += modeData.pendingCash;
+                        saveProgress();
+                        sfx.coin();
+                        spawnParticles(modeData.collectorPos, 0xfacc15, 16, 8);
+                        showToast(`💰 Собрано +${modeData.pendingCash} BloxCoins!`, 'border-amber-300 text-amber-100');
+                        modeData.pendingCash = 0;
+                    });
+                }
+
+                // Кнопки покупки башен и зданий
+                for (const pad of modeData.pads) {
+                    if (pad.bought) continue;
+                    pad.ringMesh.rotation.y += 1.5 * dt;
+                    if (player.pos.distanceTo(new THREE.Vector3(pad.x, 0.5, pad.z)) < 3.4) {
+                        setContextPrompt(true, '🏗️', `Построить «${pad.name}» (${pad.cost} 🪙 • +${pad.income}/с) [E]`, () => {
+                            if (state.coins >= pad.cost) {
+                                state.coins -= pad.cost;
+                                pad.bought = true;
+                                pad.ringMesh.visible = false;
+                                modeData.incomePerSec += pad.income;
+                                spawnTycoonBuilding(pad);
+                                sfx.tycoonBuy();
+                                saveProgress();
+                                spawnParticles(new THREE.Vector3(pad.x, 2, pad.z), pad.color, 22, 10);
+                                showToast(`🎉 Построено: ${pad.name}! (+${pad.income} 🪙/сек)`, 'border-emerald-300 text-emerald-100');
+                            } else {
+                                showToast(`Нужно ${pad.cost} 🪙 (не хватает ${pad.cost - state.coins})`, 'border-red-400 text-red-200');
+                            }
+                        });
+                        break;
+                    }
+                }
+            }
+
+            else if (state.currentGame === 'jailbreak') {
                 if (!modeData.gateOpen && player.pos.distanceTo(new THREE.Vector3(0, 1, -13)) < 6.5) {
                     setContextPrompt(true, '🔓', 'Взломать решётку тюрьмы [E]', () => {
                         modeData.gateOpen = true;
@@ -3112,7 +3811,6 @@
                         sfx.checkpoint();
                         spawnParticles(player.pos, 0x22c55e, 20, 8);
                         showToast(`🎉 Яйцо сдано в Safe Zone! +${reward} BloxCoins!`, 'border-emerald-400 text-emerald-200');
-
                         modeData.carriedEgg.eggVisual.visible = true;
                         modeData.carriedEgg.beast.position.copy(modeData.carriedEgg.beastHome);
                         modeData.carriedEgg = null;
@@ -3147,9 +3845,7 @@
 
             else if (state.currentGame === 'shooter') {
                 modeData.fireCooldown = Math.max(0, modeData.fireCooldown - dt);
-                if (input.actionHeld && modeData.weaponIndex === 1) {
-                    handlePrimaryAction();
-                }
+                if (input.actionHeld && modeData.weaponIndex === 1) handlePrimaryAction();
 
                 for (let i = modeData.bullets.length - 1; i >= 0; i--) {
                     const b = modeData.bullets[i];
@@ -3187,7 +3883,6 @@
                             }
                         }
                     }
-
                     if (hit || b.life <= 0) {
                         levelGroup.remove(b.mesh);
                         modeData.bullets.splice(i, 1);
@@ -3200,10 +3895,8 @@
                     const dist = toPlayer.length();
                     toPlayer.normalize();
                     bot.rig.root.rotation.y = Math.atan2(toPlayer.x, toPlayer.z);
-
-                    if (dist > 14) {
-                        bot.pos.addScaledVector(toPlayer, 5.5 * dt);
-                    } else {
+                    if (dist > 14) bot.pos.addScaledVector(toPlayer, 5.5 * dt);
+                    else {
                         const side = new THREE.Vector3(-toPlayer.z, 0, toPlayer.x).multiplyScalar(bot.strafeDir);
                         bot.pos.addScaledVector(side, 4.2 * dt);
                     }
@@ -3221,7 +3914,6 @@
             }
 
             else if (state.currentGame === 'treasure') {
-                // Обновление радара близости клада
                 let nearestDist = 999;
                 modeData.spots.forEach(s => {
                     const d = player.pos.distanceTo(s.pos);
@@ -3257,7 +3949,6 @@
                             if (playerRig) playerRig.rightArmPivot.rotation.x = -0.2;
                             spawnParticles(spot.pos, 0xfde047, 10, 6);
                             spot.digProgress += modeData.shovelLevel;
-
                             if (spot.digProgress >= 2) {
                                 const bonus = (spot.rarity === 'gem' ? 18 : 7) * modeData.shovelLevel;
                                 state.coins += bonus;
@@ -3265,7 +3956,6 @@
                                 sfx.coin();
                                 spawnParticles(spot.pos, spot.rarity === 'gem' ? 0x00f5d4 : 0xffd700, 18, 9);
                                 showToast(`💎 Выкопано сокровище! +${bonus} 🪙`, 'border-amber-300 text-amber-100');
-
                                 spot.digProgress = 0;
                                 spot.pos.set((Math.random() - 0.5) * 76, 0, -20 + (Math.random() - 0.5) * 76);
                                 spot.mound.position.set(spot.pos.x, 0.05, spot.pos.z);
@@ -3300,7 +3990,6 @@
                         l.pivot.rotation.y = Math.sin(elapsedTime * 11 + l.index * 1.4) * 0.35 * l.side;
                         l.pivot.rotation.z = Math.cos(elapsedTime * 11 + l.index * 1.4) * 0.18;
                     });
-
                     const toPlayer = player.pos.clone().sub(sp.root.position);
                     toPlayer.y = 0;
                     const dist = toPlayer.length();
@@ -3309,7 +3998,6 @@
                         sp.root.position.addScaledVector(toPlayer, 7.6 * dt);
                         sp.root.rotation.y = Math.atan2(toPlayer.x, toPlayer.z);
                     }
-
                     if (dist < 2.3) {
                         sfx.screamer();
                         showToast('🕷️ ДЕД МОРОЗ-ПАУК ПОЙМАЛ ТЕБЯ! Беги снова!', 'border-red-600 text-red-200');
@@ -3452,6 +4140,19 @@
                             player.pos.add(p.delta);
                         }
 
+                        if (p.type === 'glass_break') {
+                            p.active = false;
+                            p.mesh.visible = false;
+                            sfx.glassShatter();
+                            spawnParticles(p.mesh.position, 0x38bdf8, 16, 8);
+                            showToast('💥 Хрупкое стекло разбилось!', 'border-rose-400 text-rose-200');
+                            continue;
+                        }
+                        if (p.type === 'glass_safe') {
+                            p.mesh.material.color.setHex(0x22c55e);
+                            p.mesh.material.emissive.setHex(0x16a34a);
+                        }
+
                         if (p.type === 'bounce') {
                             player.vel.y = p.extra.powerY || 27;
                             if (p.extra.forwardBoost) {
@@ -3469,9 +4170,11 @@
                                 if (p.extra.stage) state.checkpointIndex = p.extra.stage;
                                 sfx.checkpoint();
                                 if (p.extra.isFinish) {
-                                    state.coins += 30;
+                                    const reward = state.currentGame === 'glass_bridge' ? 60 : (state.currentGame === 'moon_parkour' ? 50 : 30);
+                                    state.coins += reward;
                                     saveProgress();
-                                    showToast('🏆 ВЕРШИНА ПОКОРЕНА! +30 BloxCoins!', 'border-amber-400 text-amber-200');
+                                    spawnParticles(player.pos, 0xfacc15, 25, 11);
+                                    showToast(`🏆 ФИНИШ ПРОЙДЕН! +${reward} BloxCoins!`, 'border-amber-400 text-amber-200');
                                 } else {
                                     showToast(`🚩 Чекпоинт этапа ${state.checkpointIndex} сохранён!`, 'border-emerald-400 text-emerald-200');
                                 }
@@ -3512,7 +4215,7 @@
         }
 
         // ----------------------------------------------------------------------------
-        // 13. ИНТЕРФЕЙС КАТАЛОГА 7 ИГР, СКИНОВ И HUD
+        // 13. ИНТЕРФЕЙС КАТАЛОГА 12 ИГР, СКИНОВ И HUD
         // ----------------------------------------------------------------------------
         function renderGamesGrid() {
             const grid = document.getElementById('gamesGrid');
@@ -3594,7 +4297,93 @@
                     ? 'nav-tab-btn active px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm transition flex items-center gap-1 bg-sky-500 text-white shadow-md'
                     : 'nav-tab-btn px-3 py-1.5 rounded-xl font-bold text-xs sm:text-sm text-slate-300 hover:text-white hover:bg-white/5 transition flex items-center gap-1';
             });
-            if (tabName === 'avatar') setTimeout(resizePreviewCanvas, 30);
+            if (tabName === 'avatar') setTimeout(resizePreviewCanvas, 40);
+        }
+
+        function updateHudUI() {
+            document.getElementById('hudCoins').textContent = state.coins;
+            document.getElementById('lobbyCoins').textContent = state.coins;
+
+            const stat1 = document.getElementById('hudModeStat1');
+            const stat2 = document.getElementById('hudModeStat2');
+            const mobIcon = document.getElementById('mobileActionIcon');
+            const mobLabel = document.getElementById('mobileActionLabel');
+
+            const g = state.currentGame;
+            if (g === 'obby') {
+                stat1.textContent = `🚩 Этап: ${state.checkpointIndex} / 6`;
+                stat2.textContent = 'Obby Башня';
+                mobIcon.textContent = '⚡'; mobLabel.textContent = 'Действие';
+            } else if (g === 'jailbreak') {
+                stat1.textContent = modeData.bankRobbed ? '💰 Банк ограблен!' : (modeData.escaped ? '🚨 Побег!' : '🔒 В тюрьме');
+                stat2.textContent = modeData.inCar ? 'За рулём' : 'Джейлбрейк';
+                mobIcon.textContent = modeData.inCar ? '🚪' : '🔓'; mobLabel.textContent = modeData.inCar ? 'Выйти' : 'Взлом/Авто';
+            } else if (g === 'steal_egg') {
+                stat1.textContent = `⚡ Скор: ${Math.round(modeData.playerSpeedStat || 12)}`;
+                stat2.textContent = modeData.carriedEgg ? '🥚 Неси яйцо!' : 'Safe Zone';
+                mobIcon.textContent = '🥚'; mobLabel.textContent = 'Украсть';
+            } else if (g === 'shooter') {
+                stat1.textContent = `🎯 Фраги: ${modeData.kills || 0}`;
+                stat2.textContent = `❤️ HP: ${Math.max(0, player.hp)}`;
+                mobIcon.textContent = '🔫'; mobLabel.textContent = 'Огонь';
+            } else if (g === 'treasure') {
+                stat1.textContent = `⛏️ Лопата Ур.${modeData.shovelLevel || 1}`;
+                stat2.textContent = 'Пляж кладов';
+                mobIcon.textContent = '⛏️'; mobLabel.textContent = 'Копать';
+            } else if (g === 'mountain') {
+                stat1.textContent = (modeData.toolIndex || 0) === 0 ? '⛏️ Ледоруб' : '🪝 Крюк';
+                stat2.textContent = `Высота: ${Math.max(0, Math.round(player.pos.y))}м`;
+                mobIcon.textContent = (modeData.toolIndex || 0) === 0 ? '💥' : '🪝';
+                mobLabel.textContent = (modeData.toolIndex || 0) === 0 ? 'Ломать' : 'Крюк';
+            } else if (g === 'horror') {
+                stat1.textContent = `🔑 Ключи: ${modeData.keysFound || 0} / 4`;
+                stat2.textContent = 'Особняк-Хоррор';
+                mobIcon.textContent = '🔑'; mobLabel.textContent = 'Действие';
+            } else if (g === 'tycoon') {
+                stat1.textContent = `💰 +${modeData.incomePerSec || 1}/с (Сбор: ${modeData.pendingCash || 0})`;
+                const built = (modeData.pads || []).filter(p => p.bought).length;
+                stat2.textContent = `🏰 Построено: ${built} / 6`;
+                mobIcon.textContent = '🏗️'; mobLabel.textContent = 'Строить';
+            } else if (g === 'bloxcraft') {
+                const bt = (modeData.blockTypes || [])[modeData.selectedBlockIdx || 0];
+                stat1.textContent = modeData.toolMode === 'place' ? `🧱 Ставить: ${bt ? bt.name : ''}` : '⛏️ Режим: Ломать';
+                stat2.textContent = `BloxCraft 3D`;
+                mobIcon.textContent = modeData.toolMode === 'place' ? '🧱' : '⛏️';
+                mobLabel.textContent = modeData.toolMode === 'place' ? 'Ставить' : 'Ломать';
+            } else if (g === 'jupiter_keys') {
+                stat1.textContent = `🔑 Ключей: ${modeData.keysDestroyed || 0} • Волна ${modeData.wave || 1}`;
+                stat2.textContent = `❤️ ${player.hp} HP${modeData.combo > 1 ? ' • 🔥 x' + modeData.combo : ''}`;
+                mobIcon.textContent = '⚡'; mobLabel.textContent = 'Лазер';
+            } else if (g === 'glass_bridge') {
+                stat1.textContent = `🌉 Мост 3D • Высота ${Math.round(player.pos.y)}м`;
+                stat2.textContent = 'Угадай стекло!';
+                mobIcon.textContent = '💎'; mobLabel.textContent = 'Прыжок';
+            } else if (g === 'moon_parkour') {
+                stat1.textContent = `🌙 Этап: ${state.checkpointIndex} / 6`;
+                stat2.textContent = 'Низкая грав.';
+                mobIcon.textContent = '🚀'; mobLabel.textContent = 'Действие';
+            }
+        }
+
+        function launchGame(gameId) {
+            sfx.init();
+            sfx.click();
+            portraitHintDismissed = false;
+            enterFullscreenAndLandscape(state.isMobileActive);
+
+            state.isPlaying = true;
+            buildGameWorld(gameId);
+
+            document.getElementById('lobbyOverlay').classList.add('hidden');
+            document.getElementById('gameHud').classList.remove('hidden');
+            document.getElementById('btnResumeGame').classList.remove('hidden');
+
+            applyControlModeUI();
+            checkPortraitOrientationHint();
+        }
+
+        function restartCurrentGame() {
+            launchGame(state.currentGame);
         }
 
         function openLobby(defaultTab = 'games') {
@@ -3606,95 +4395,34 @@
             document.getElementById('horrorEndingOverlay').classList.add('hidden');
             document.getElementById('portraitHintOverlay').classList.add('hidden');
             document.getElementById('sniperScopeOverlay').classList.add('hidden');
-            document.getElementById('btnResumeGame').classList.remove('hidden');
-            updateHudUI();
             switchTab(defaultTab);
-        }
-
-        function launchGame(gameId) {
-            sfx.click();
-            // Автоматический переход на весь экран + альбомная ориентация при запуске игры!
-            enterFullscreenAndLandscape(state.isMobileActive);
-
-            buildGameWorld(gameId);
-            state.isPlaying = true;
-            document.getElementById('lobbyOverlay').classList.add('hidden');
-            document.getElementById('gameHud').classList.remove('hidden');
-            applyControlModeUI();
-            checkPortraitOrientationHint();
             updateHudUI();
         }
 
-        function restartCurrentGame() {
-            launchGame(state.currentGame);
-        }
-
-        function updateHudUI() {
-            document.getElementById('hudCoins').textContent = state.coins;
-            document.getElementById('lobbyCoins').textContent = state.coins;
-
-            const s1 = document.getElementById('hudModeStat1');
-            const s2 = document.getElementById('hudModeStat2');
-            const mobActIcon = document.getElementById('mobileActionIcon');
-            const mobActLabel = document.getElementById('mobileActionLabel');
-
-            const g = state.currentGame;
-            if (g === 'obby') {
-                s1.textContent = `🚩 Этап: ${state.checkpointIndex} / 6`;
-                s2.textContent = '🏗️ Мега Obby';
-                mobActIcon.textContent = '⚡'; mobActLabel.textContent = 'Действие';
-            } else if (g === 'jailbreak') {
-                s1.textContent = modeData.escaped ? '🚨 В розыске!' : '🔒 В тюрьме';
-                s2.textContent = modeData.inCar ? '🏎️ В спорткаре' : '🚓 Джейлбрейк';
-                mobActIcon.textContent = modeData.inCar ? '🚪' : '🏎️';
-                mobActLabel.textContent = modeData.inCar ? 'Выйти' : 'Взаимод.';
-            } else if (g === 'steal_egg') {
-                s1.textContent = `⚡ Скорость: ${Math.round(modeData.playerSpeedStat || 12)}`;
-                s2.textContent = modeData.carriedEgg ? `🥚 Несу: ${modeData.carriedEgg.name}` : '🏃 Укради Яйцо';
-                mobActIcon.textContent = '🥚'; mobActLabel.textContent = 'Украсть';
-            } else if (g === 'shooter') {
-                s1.textContent = `💀 Фраги: ${modeData.kills || 0}`;
-                s2.textContent = `❤️ HP: ${Math.max(0, player.hp)}`;
-                mobActIcon.textContent = '🔥'; mobActLabel.textContent = 'Огонь';
-            } else if (g === 'treasure') {
-                s1.textContent = `⛏️ Лопата: ${modeData.shovelLevel || 1}/4`;
-                s2.textContent = '🏝️ Клады';
-                mobActIcon.textContent = '⛏️'; mobActLabel.textContent = 'Копать';
-            } else if (g === 'mountain') {
-                s1.textContent = `🏔️ Высота: ${Math.max(0, Math.round(player.pos.y))}м`;
-                s2.textContent = (modeData.toolIndex || 0) === 0 ? '⛏️ Ледоруб' : '🪝 Крюк';
-                mobActIcon.textContent = (modeData.toolIndex || 0) === 0 ? '⛏️' : '🪝';
-                mobActLabel.textContent = (modeData.toolIndex || 0) === 0 ? 'Колоть' : 'Крюк';
-            } else if (g === 'horror') {
-                s1.textContent = `🔑 Ключи: ${modeData.keysFound || 0} / ${modeData.totalKeys || 4}`;
-                s2.textContent = '🕷️ Дед Мороз';
-                mobActIcon.textContent = '🚪'; mobActLabel.textContent = 'Открыть';
-            }
-        }
-
-        document.querySelectorAll('.nav-tab-btn').forEach(btn => {
-            btn.addEventListener('click', () => switchTab(btn.dataset.tab));
-        });
-        document.getElementById('btnResumeGame').addEventListener('click', () => {
-            enterFullscreenAndLandscape(state.isMobileActive);
-            state.isPlaying = true;
-            document.getElementById('lobbyOverlay').classList.add('hidden');
-            document.getElementById('gameHud').classList.remove('hidden');
-            applyControlModeUI();
-            checkPortraitOrientationHint();
-        });
+        // Привязка кнопок интерфейса
+        document.querySelectorAll('.nav-tab-btn').forEach(btn => btn.addEventListener('click', () => switchTab(btn.dataset.tab)));
         document.getElementById('btnOpenLobby').addEventListener('click', () => openLobby('games'));
         document.getElementById('btnQuickSkins').addEventListener('click', () => openLobby('avatar'));
         document.getElementById('btnRespawn').addEventListener('click', () => respawnPlayer(true));
+        document.getElementById('btnResumeGame').addEventListener('click', () => {
+            sfx.click();
+            enterFullscreenAndLandscape(state.isMobileActive);
+            state.isPlaying = true;
+            document.getElementById('lobbyOverlay').classList.add('hidden');
+            document.getElementById('gameHud').classList.remove('hidden');
+            applyControlModeUI();
+            checkPortraitOrientationHint();
+        });
 
         document.querySelectorAll('.dev-mode-btn').forEach(btn => {
             btn.addEventListener('click', () => {
                 sfx.click();
                 state.deviceModeSetting = btn.dataset.devmode;
                 document.querySelectorAll('.dev-mode-btn').forEach(b => {
-                    b.className = 'dev-mode-btn p-3 rounded-2xl border border-white/15 bg-slate-800/70 font-bold text-xs sm:text-sm flex flex-col items-center gap-1 transition';
+                    b.className = b === btn
+                        ? 'dev-mode-btn p-3 rounded-2xl border border-cyan-400 bg-cyan-500/20 font-bold text-xs sm:text-sm flex flex-col items-center gap-1 transition'
+                        : 'dev-mode-btn p-3 rounded-2xl border border-white/15 bg-slate-800/70 font-bold text-xs sm:text-sm flex flex-col items-center gap-1 transition';
                 });
-                btn.className = 'dev-mode-btn p-3 rounded-2xl border border-cyan-400 bg-cyan-500/20 font-bold text-xs sm:text-sm flex flex-col items-center gap-1 transition';
                 detectDeviceType();
             });
         });
@@ -3706,7 +4434,6 @@
 
         document.getElementById('btnToggleSound').addEventListener('click', e => {
             sfx.enabled = !sfx.enabled;
-            if (sfx.enabled) sfx.click();
             e.target.textContent = sfx.enabled ? 'ВКЛ 🔊' : 'ВЫКЛ 🔇';
             e.target.className = sfx.enabled
                 ? 'px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 text-slate-950 transition'
@@ -3714,9 +4441,9 @@
         });
 
         document.getElementById('btnToggleShadows').addEventListener('click', e => {
-            sfx.click();
             state.shadowsEnabled = !state.shadowsEnabled;
-            if (renderer) renderer.shadowMap.enabled = state.shadowsEnabled;
+            renderer.shadowMap.enabled = state.shadowsEnabled;
+            dirLight.castShadow = state.shadowsEnabled;
             e.target.textContent = state.shadowsEnabled ? 'ВКЛ ✨' : 'ВЫКЛ';
             e.target.className = state.shadowsEnabled
                 ? 'px-4 py-2 rounded-xl font-bold text-xs sm:text-sm bg-emerald-500 text-slate-950 transition'
@@ -3724,60 +4451,55 @@
         });
 
         function handleViewportResize() {
-            if (renderer && camera) {
-                renderer.setSize(window.innerWidth, window.innerHeight);
+            if (camera && renderer) {
                 camera.aspect = window.innerWidth / window.innerHeight;
                 camera.updateProjectionMatrix();
+                renderer.setSize(window.innerWidth, window.innerHeight);
             }
             resizePreviewCanvas();
-            if (state.deviceModeSetting === 'auto') detectDeviceType();
-            checkPortraitOrientationHint();
+            detectDeviceType();
         }
-
         window.addEventListener('resize', handleViewportResize);
         window.addEventListener('orientationchange', () => setTimeout(handleViewportResize, 120));
 
         // ----------------------------------------------------------------------------
-        // 14. ГЛАВНЫЙ ЦИКЛ АНИМАЦИИ
+        // 14. ГЛАВНЫЙ ЦИКЛ РЕНДЕРА
         // ----------------------------------------------------------------------------
         const clock = new THREE.Clock();
 
-        function animateLoop() {
-            requestAnimationFrame(animateLoop);
+        function animate() {
+            requestAnimationFrame(animate);
             const dt = Math.min(clock.getDelta(), 0.05);
             const elapsed = clock.getElapsedTime();
 
             if (state.isPlaying) {
                 updatePhysics(dt, elapsed);
+                renderer.render(scene, camera);
             } else {
                 camState.yaw += 0.14 * dt;
+                if (playerRig) animateCharacter(playerRig, elapsed, 0, true, false);
                 updateCamera();
-                if (playerRig) animateCharacter(playerRig, elapsed, 0, true);
-            }
-
-            if (renderer && scene && camera) {
                 renderer.render(scene, camera);
-            }
 
-            if (!document.getElementById('tab-avatar').classList.contains('hidden') && previewRenderer) {
-                if (!isDraggingPreview) previewYaw += 0.55 * dt;
-                if (previewRig) {
+                const avatarTab = document.getElementById('tab-avatar');
+                if (avatarTab && !avatarTab.classList.contains('hidden') && previewRenderer && previewRig) {
+                    if (!isDraggingPreview) previewYaw += 0.45 * dt;
                     previewRig.root.rotation.y = previewYaw;
-                    animateCharacter(previewRig, elapsed, 0.35, true);
+                    animateCharacter(previewRig, elapsed, 0.25, true, false);
+                    previewRenderer.render(previewScene, previewCamera);
                 }
-                previewRenderer.render(previewScene, previewCamera);
             }
         }
 
-        window.onload = function () {
+        window.onload = () => {
             detectDeviceType();
             renderGamesGrid();
             initGameEngine();
             initAvatarPreview();
             selectSkin(state.selectedSkinId);
-            updateFullscreenButtonsUI();
             updateHudUI();
-            animateLoop();
+            updateFullscreenButtonsUI();
+            animate();
         };
     </script>
 </body>
