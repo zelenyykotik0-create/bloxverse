@@ -6,12 +6,27 @@
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <title>BLOXVERSE 3D — 12 Игр в стиле Roblox</title>
+    <title>BLOXVERSE 3D — 17 Игр</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=Rubik:wght@600;700;800;900&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        window.BLOX_PAD_ROLE = new URLSearchParams(location.search).get('role') === 'pad';
+        if (window.BLOX_PAD_ROLE) {
+            document.title = 'BLOXVERSE · GAMEPAD';
+            document.documentElement.classList.add('bv-pad');
+        } else {
+            // Host loads the original Three.js version; PAD never downloads it.
+            window.BV_THREE_READY = new Promise(resolve => {
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
+                script.onload = () => resolve(Boolean(window.THREE));
+                script.onerror = () => resolve(false);
+                document.head.appendChild(script);
+            });
+        }
+    </script>
     <style>
         * {
             box-sizing: border-box;
@@ -132,6 +147,9 @@
             z-index: 30;
             touch-action: none;
         }
+        /* In the voxel world every free part of the screen can target blocks. */
+        body.bloxcraft-active #cameraTouchZone { width: 100vw; }
+        body.bloxcraft-active #joystickZone { width: 35vw; height: 37vh; }
         #cameraTouchZone {
             position: fixed;
             right: 0;
@@ -216,6 +234,46 @@
             animation: horrorFlash 0.18s infinite;
         }
     </style>
+<style>
+/* Remote controller: independent of Tailwind and WebGL. */
+#remoteController{display:none}
+html.bv-pad body > :not(#remoteController):not(script){display:none!important}
+html.bv-pad #remoteController{display:flex}
+html.bv-pad,html.bv-pad body{overscroll-behavior:none;background:#080e1b}
+#remoteController{height:100vh;height:100dvh;flex-direction:column;gap:8px;padding: max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));color:#e9f4ff;font-family:Inter,sans-serif;overflow:auto;touch-action:none}
+.bv-pad-head,.bv-pad-toolbar,.bv-pad-slots,.bv-panel-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bv-pad-head{justify-content:space-between;flex:none}
+.bv-pad-title{font-family:Rubik,Inter,sans-serif;font-size:clamp(13px,2.5vw,21px);font-weight:900;color:#67e8f9;letter-spacing:.02em}
+.bv-pad-status{font-size:12px;color:#b7c8de;max-width:100%;overflow-wrap:anywhere}
+.bv-btn{font:inherit;font-weight:800;font-size:12px;padding:9px 13px;color:#e8f4ff;border:1px solid #344b6a;background:#16263e;border-radius:12px;cursor:pointer;touch-action:manipulation}
+.bv-btn:hover{background:#223c5b}.bv-btn:active,.bv-btn.bv-held{background:#0ea5e9;color:#061223;transform:scale(.96)}
+.bv-btn:disabled{opacity:.45;cursor:default}
+.bv-btn-primary{background:#0284c7;border-color:#38bdf8;color:white}
+.bv-code{font:900 16px Rubik,Inter,sans-serif;letter-spacing:.18em;text-transform:uppercase;width:95px;text-align:center;background:#0a1324;color:white;border:1px solid #3b587a;border-radius:10px;padding:8px;user-select:text;-webkit-user-select:text;touch-action:auto}
+.bv-pad-controls{flex:1;min-height:130px;display:grid;grid-template-columns:1fr minmax(130px,170px) 1fr;gap:10px;align-items:center;justify-items:center;touch-action:none}
+.bv-pad-side{display:grid;justify-items:center;gap:3px;min-width:0;color:#91aac8;font-size:10px;font-weight:800}
+.bv-stick{position:relative;display:block;width:clamp(95px,25vh,210px);height:clamp(95px,25vh,210px);border-radius:50%;background:radial-gradient(circle,#192f4f 0%,#0e1c32 74%,#0a1324 100%);border:2px solid #365779;box-shadow:inset 0 0 0 7px #ffffff08,0 6px 18px #0006;touch-action:none}
+.bv-stick:before,.bv-stick:after{content:'';position:absolute;background:#8298b325;left:50%;top:12%;width:1px;height:76%}.bv-stick:after{transform:rotate(90deg)}
+.bv-stick-knob{position:absolute;z-index:1;left:50%;top:50%;width:45%;height:45%;border-radius:50%;transform:translate(-50%,-50%);background:linear-gradient(135deg,#4ba8e8,#1c5085);border:2px solid #87d5fb;box-shadow:0 5px 14px #0009;pointer-events:none}
+.bv-face{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);gap:3px;align-items:center;justify-items:center}
+.bv-face button{width:clamp(42px,11vh,67px);height:clamp(42px,11vh,67px);padding:2px;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;font:900 19px Rubik,sans-serif;touch-action:none}
+.bv-face small{font:700 9px Inter,sans-serif}
+.bv-face [data-command=y]{grid-column:2;grid-row:1;color:#facc15}.bv-face [data-command=x]{grid-column:1;grid-row:2;color:#60a5fa}.bv-face [data-command=b]{grid-column:3;grid-row:2;color:#fb7185}.bv-face [data-command=j]{grid-column:2;grid-row:3;color:#86efac}
+.bv-pad-toolbar{justify-content:center;flex:none}.bv-pad-toolbar button,.bv-pad-slots button{touch-action:none}
+.bv-pad-slots{justify-content:center}.bv-pad-slots button{min-width:34px;padding:7px 10px}
+.bv-pad-note{font-size:10px;color:#9fb6d2;text-align:center;margin:0}
+#bvPortraitNote{display:none}
+@media(orientation:portrait){#bvPortraitNote{display:block}.bv-pad-controls{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;min-height:250px}.bv-face{grid-row:2;grid-column:1/-1}.bv-pad-side:last-child{grid-column:2;grid-row:1}}
+@media(max-height:420px) and (orientation:landscape){#remoteController{gap:4px;padding-top:4px;padding-bottom:4px}.bv-btn{padding:6px 10px}.bv-pad-note{font-size:9px}.bv-pad-slots button{padding:4px 9px}.bv-pad-controls{min-height:115px}}
+.bv-host-panel{border:1px solid #2676a766;border-radius:16px;padding:12px;background:#0d1c30e8;color:#e7f4ff;font-size:12px}
+.bv-panel-row{justify-content:flex-start;margin-top:8px}
+.bv-room-label{font:900 19px Rubik,sans-serif;letter-spacing:.14em;color:#67e8f9}
+.bv-hud{font-size:10px;font-weight:700;padding:5px 8px;border:1px solid #2f729b99;border-radius:10px;background:#0c1e32e8;color:#b8e6ff}
+.bv-hud button{pointer-events:auto;padding:4px 7px;margin-left:4px}
+.bv-hidden{display:none!important}
+body.bv-hide-touch #mobileControls,body.bv-hide-touch #portraitHintOverlay{display:none!important}
+#bvHostLink{max-width:100%;min-width:110px;flex:1;border:1px solid #344b6a;border-radius:8px;background:#081321;color:#bce6ff;padding:7px;font-size:11px;user-select:text;-webkit-user-select:text}
+</style>
 </head>
 <body>
 
@@ -311,6 +369,7 @@
                 </button>
             </div>
 
+<div id="bvRemoteHud" class="bv-hud bv-hidden"><span id="bvRemoteHudText"></span><span id="bvHudPending" class="bv-hidden"><button id="bvHudAccept" class="bv-btn">Разрешить</button><button id="bvHudReject" class="bv-btn">Отклонить</button></span></div>
             <!-- Центр: Пульсирующая кнопка НА ВЕСЬ ЭКРАН + Статистика режима -->
             <div class="flex items-center gap-2 pointer-events-auto">
                 <button onclick="toggleFullscreenMode()" id="btnHudFullscreen" class="btn-fullscreen-pulse px-3 py-2 rounded-xl font-game font-black text-xs sm:text-sm text-white flex items-center gap-1.5 shadow-lg">
@@ -369,7 +428,7 @@
         <div id="pcControlsHint" class="hidden fixed bottom-3 left-1/2 -translate-x-1/2 glass-panel px-4 py-1.5 rounded-full text-[11px] text-slate-300 font-medium flex items-center gap-4 border border-white/10 whitespace-nowrap">
             <span><b class="text-white">WASD</b> — Ходьба</span>
             <span><b class="text-white">Пробел</b> — Прыжок</span>
-            <span><b class="text-amber-300">ЛКМ / E</b> — Действие / Огонь</span>
+            <span id="pcActionHint"><b class="text-amber-300">ЛКМ / E</b> — Действие / Огонь</span>
             <span><b class="text-white">ПКМ</b> — Камера</span>
             <span><b class="text-cyan-300">Shift</b> — Shift Lock</span>
             <span><b class="text-sky-300">F</b> — Полный экран</span>
@@ -447,7 +506,7 @@
                     <div class="font-game font-black text-lg sm:text-2xl tracking-tight bg-gradient-to-r from-white via-sky-200 to-cyan-400 bg-clip-text text-transparent">
                         BLOXVERSE
                     </div>
-                    <div class="text-[9px] sm:text-[10px] text-slate-400 font-bold -mt-1">12 УНИКАЛЬНЫХ 3D-РЕЖИМОВ</div>
+                    <div class="text-[9px] sm:text-[10px] text-slate-400 font-bold -mt-1">17 УНИКАЛЬНЫХ 3D-РЕЖИМОВ</div>
                 </div>
             </div>
 
@@ -485,7 +544,7 @@
         <!-- Контент вкладок -->
         <main class="flex-1 overflow-y-auto custom-scroll p-3 sm:p-6 max-w-7xl w-full mx-auto">
 
-            <!-- ВКЛАДКА 1: КАТАЛОГ ИЗ 12 ИГР -->
+            <!-- ВКЛАДКА 1: КАТАЛОГ ИЗ 17 ИГР -->
             <section id="tab-games" class="tab-content space-y-4">
                 <div class="glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row items-center justify-between gap-3 border border-sky-500/25">
                     <div class="flex items-center gap-3 text-center sm:text-left">
@@ -493,7 +552,7 @@
                         <div>
                             <div class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                                 <span class="text-[11px] font-bold text-cyan-300 bg-cyan-500/15 px-2.5 py-0.5 rounded-full" id="lobbyDeviceStatus">💻 ПК</span>
-                                <span class="text-[11px] font-black text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-full">12 УНИКАЛЬНЫХ 3D-РЕЖИМОВ</span>
+                                <span class="text-[11px] font-black text-emerald-300 bg-emerald-500/15 px-2.5 py-0.5 rounded-full">17 УНИКАЛЬНЫХ 3D-РЕЖИМОВ</span>
                                 <span class="text-xs text-slate-300">Персонаж: <b id="currentSkinLabel" class="text-white">Роблокс Нубик</b></span>
                             </div>
                             <p class="text-xs text-slate-300 mt-0.5">
@@ -506,7 +565,28 @@
                     </button>
                 </div>
 
-                <!-- Сетка 12 игр -->
+                <div class="bv-host-panel">
+ <div class="flex flex-wrap items-center justify-between gap-2">
+  <b class="text-cyan-300 text-sm">🎮 Удалённый геймпад</b>
+  <span id="bvHostStatus" role="status">Комната не создана · — мс</span>
+ </div>
+ <div class="bv-panel-row">
+  <span id="bvHostRoom" class="bv-room-label">----</span>
+  <button id="bvHostCreate" class="bv-btn bv-btn-primary">Создать комнату</button>
+  <button id="bvHostStop" class="bv-btn bv-hidden">Закрыть комнату</button>
+  <button id="bvHostKick" class="bv-btn bv-hidden">Отключить пад</button>
+ </div>
+ <div id="bvHostShare" class="bv-panel-row bv-hidden">
+  <input id="bvHostLink" aria-label="Ссылка на геймпад" readonly>
+  <button id="bvHostCopy" class="bv-btn">Копировать</button>
+ </div>
+ <div id="bvHostPending" class="bv-panel-row bv-hidden">
+  <span>Подключается геймпад. Это твой телефон?</span><button id="bvHostAccept" class="bv-btn bv-btn-primary">Разрешить</button><button id="bvHostReject" class="bv-btn">Отклонить</button>
+ </div>
+ <label class="bv-panel-row" style="justify-content:flex-start"><input type="checkbox" id="bvHostHide"> Скрыть локальные тач-кнопки при активном паде</label>
+ <p style="margin:8px 0 0;color:#95aecb">Открой ссылку на телефоне или введи код на странице с <code>?role=pad</code>. Подтверди подключение здесь. Код сообщай только своему устройству.</p>
+</div>
+                <!-- Сетка 17 игр -->
                 <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 pb-8"></div>
             </section>
 
@@ -605,10 +685,451 @@
         </main>
     </div>
 
+<section id="remoteController" aria-label="Удалённый геймпад BLOXVERSE">
+ <header class="bv-pad-head">
+  <span class="bv-pad-title">BLOXVERSE · GAMEPAD</span>
+  <div class="bv-pad-toolbar">
+   <label for="bvPadRoom" class="bv-pad-status">Комната</label>
+   <input id="bvPadRoom" class="bv-code" maxlength="4" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="K7M2">
+   <button id="bvPadConnect" class="bv-btn bv-btn-primary">Подключить</button>
+   <button id="bvPadLocalFull" class="bv-btn" aria-label="Полноэкранный режим телефона">⛶</button>
+  </div>
+  <span id="bvPadStatus" class="bv-pad-status" role="status">Не подключён · — мс</span>
+ </header>
+ <div class="bv-pad-toolbar">
+  <button class="bv-btn" data-command="lb">LB ◀</button>
+  <div class="bv-pad-slots" aria-label="Слоты">
+   <button class="bv-btn" data-slot="1">1</button><button class="bv-btn" data-slot="2">2</button><button class="bv-btn" data-slot="3">3</button><button class="bv-btn" data-slot="4">4</button><button class="bv-btn" data-slot="5">5</button>
+  </div>
+  <button class="bv-btn" data-command="rb">RB ▶</button>
+ </div>
+ <div class="bv-pad-controls">
+  <div class="bv-pad-side"><div class="bv-stick" data-stick="l" aria-label="Движение"><div class="bv-stick-knob"></div></div>ДВИЖЕНИЕ</div>
+  <div class="bv-face">
+   <button class="bv-btn" data-command="mode">Y<small>Контекст</small></button>
+   <button class="bv-btn" data-command="a">X<small>Действие</small></button>
+   <button class="bv-btn" data-command="ex">B<small>Выход</small></button>
+   <button class="bv-btn" data-command="j">A<small>Прыжок</small></button>
+  </div>
+  <div class="bv-pad-side"><div class="bv-stick" data-stick="r" aria-label="Камера"><div class="bv-stick-knob"></div></div>КАМЕРА</div>
+ </div>
+ <footer>
+  <div class="bv-pad-toolbar">
+   <button class="bv-btn" data-command="sl">Shift Lock</button><button class="bv-btn" data-command="sc">Зум</button><button class="bv-btn" data-command="start">Start · Игры</button><button class="bv-btn" data-command="full">⛶ Host</button>
+  </div>
+  <p id="bvPortraitNote" class="bv-pad-note">Для удобства поверни телефон горизонтально.</p>
+  <p class="bv-pad-note">X — удерживать для действия · Y — контекст / режим блоков · Start — лобби / продолжить</p>
+ </footer>
+</section>
+<script>
+/* BLOXVERSE remote pad protocol v1; PeerJS signaling, no application server. */
+(() => {
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const now = () => performance.now();
+    const PREFIX = 'bloxverse-17-pad-v1-';
+    const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+    const VERSION = 'bloxverse-pad-v1';
+    const TIMEOUT = 250, PERIOD = 1000 / 60, MAX_BUFFER = 4096;
+    const COMMANDS = ['j','a','mode','ex','sl','sc','lb','rb','start','full','slot'];
+    const validRoom = s => /^[A-HJ-NP-Z2-9]{4}$/.test(s);
+    const cleanRoom = s => String(s || '').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);
+    const zero = () => ({lx:0,ly:0,rx:0,ry:0,ah:false});
+    const edgeZero = () => Object.fromEntries(COMMANDS.map(k=>[k,0]));
+    const neutralFrame = () => ({...zero(),events:{},slot:0});
+    const finite = v => typeof v === 'number' && Number.isFinite(v);
+    const count = v => Number.isSafeInteger(v) && v >= 0;
+    const axis = v => finite(v) && v >= -1 && v <= 1;
+    const goodPacket = p => p && typeof p === 'object' && p.kind === 'input' &&
+        ['lx','ly','rx','ry'].every(k=>axis(p[k])) &&
+        ['j','a','ah','sl','sc','ex','mode','lb','rb','start','full'].every(k=>typeof p[k]==='boolean') &&
+        count(p.seq) && finite(p.t) && p.t >= 0 && Number.isInteger(p.slot) && p.slot>=0 && p.slot<=5 &&
+        p.edge && COMMANDS.every(k=>count(p.edge[k])) &&
+        (p.reset === undefined || typeof p.reset === 'boolean');
+    let peerLibrary;
+    function loadPeer() {
+        if (window.Peer) return Promise.resolve(window.Peer);
+        if (!peerLibrary) peerLibrary = new Promise((resolve,reject)=>{
+            const script = document.createElement('script');
+            script.src = 'https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';
+            const fail = ()=>{clearTimeout(timer);script.remove();reject(new Error('PeerJS CDN недоступен'));};
+            const timer = setTimeout(fail,12000);
+            script.onload = ()=>{clearTimeout(timer);window.Peer ? resolve(window.Peer) : fail();};
+            script.onerror = fail;
+            document.head.appendChild(script);
+        }).catch(error=>{peerLibrary=null;throw error;});
+        return peerLibrary;
+    }
+    const peerOptions = {debug:0};
+    function send(conn, packet, limit=true) {
+        if (!conn || !conn.open) return false;
+        const channel = conn.dataChannel;
+        if (limit && channel && channel.bufferedAmount > MAX_BUFFER) return false;
+        try { conn.send(packet); return true; } catch (_) { return false; }
+    }
+    function close(conn) { try { if(conn) conn.close(); } catch (_) {} }
+    function destroy(peer) { try { if(peer && !peer.destroyed) peer.destroy(); } catch (_) {} }
+    function randomRoom() {
+        const values = new Uint8Array(4);
+        if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(values);
+        else for(let i=0;i<4;i++) values[i]=Math.floor(Math.random()*256);
+        return Array.from(values,v=>ALPHABET[v%ALPHABET.length]).join('');
+    }
+    function errorText(e) {
+        const type = e && e.type;
+        if(type==='peer-unavailable') return 'Комната не найдена или Host не в сети';
+        if(type==='network'||type==='server-error'||type==='socket-error') return 'Нет связи с сервером PeerJS';
+        if(type==='unavailable-id') return 'Код занят — попробуй ещё раз';
+        if(type==='webrtc') return 'WebRTC не смог установить соединение';
+        return 'Ошибка подключения. Попробуй ещё раз.';
+    }
+    function setText(id,value) { const el=$(id);if(el && el.textContent!==value)el.textContent=value; }
+    function show(id,visible) { const el=$(id);if(el)el.classList.toggle('bv-hidden',!visible); }
+
+    class HostPad {
+        constructor() {
+            this.peer=null;this.conn=null;this.pending=null;this.room='';this.status='Комната не создана';
+            this.approved=false;this.creating=false;this.generation=0;this.timer=null;this.rtt=null;
+            this.raw=zero();this.events={};this.slot=0;this.lastSeq=-1;this.lastPacket=-Infinity;
+            this.edges=edgeZero();this.needsBaseline=false;this.minDelay=Infinity;this.lastPing=0;this.pingId=0;this.ping=null;
+            this.hideTouch=false;this.fresh=false;this.frame=neutralFrame();this.notice='';
+        }
+        wireUI() {
+            $('bvHostCreate').addEventListener('click',()=>this.create());
+            $('bvHostStop').addEventListener('click',()=>this.stop());
+            $('bvHostKick').addEventListener('click',()=>this.drop('Геймпад отключён'));
+            $('bvHostHide').addEventListener('change',e=>{this.hideTouch=e.target.checked;this.render();});
+            for(const id of ['bvHostAccept','bvHudAccept']) $(id).addEventListener('click',()=>this.accept());
+            for(const id of ['bvHostReject','bvHudReject']) $(id).addEventListener('click',()=>this.reject());
+            $('bvHostCopy').addEventListener('click',async()=>{
+                const field=$('bvHostLink');
+                try { await navigator.clipboard.writeText(field.value);setText('bvHostCopy','Скопировано'); }
+                catch (_) {field.focus();field.select();setText('bvHostCopy','Выделено');}
+                setTimeout(()=>setText('bvHostCopy','Копировать'),1700);
+            });
+            window.addEventListener('pagehide',()=>this.stop());
+            document.addEventListener('visibilitychange',()=>{this.clearGameplay();this.render();});
+            this.render();
+        }
+        async create() {
+            if(this.creating||this.peer)return;
+            const generation=++this.generation;
+            this.creating=true;this.status='Создаём комнату…';this.render();
+            try {
+                const Peer=await loadPeer();
+                if(generation!==this.generation)return;
+                this.openPeer(Peer,generation,0);
+            } catch(e) {
+                if(generation===this.generation){this.creating=false;this.status=e.message;this.render();}
+            }
+        }
+        openPeer(Peer,generation,attempt) {
+            if(generation!==this.generation)return;
+            const room=randomRoom();
+            let peer;
+            try {peer=new Peer(PREFIX+room,peerOptions);}catch(e){this.creating=false;this.status=errorText(e);this.render();return;}
+            this.peer=peer;
+            const current=()=>this.generation===generation&&this.peer===peer;
+            const timeout=setTimeout(()=>{
+                if(current()&&this.creating){this.stop();this.status='Сервер PeerJS не ответил';this.render();}
+            },15000);
+            peer.on('open',()=>{
+                clearTimeout(timeout);if(!current())return;
+                this.room=room;this.creating=false;this.status='Ожидаем телефон';
+                const url=new URL(location.href);url.search='';url.hash='';
+                url.searchParams.set('role','pad');url.searchParams.set('room',room);
+                $('bvHostLink').value=url.href;
+                if(!this.timer)this.timer=setInterval(()=>this.tick(),50);
+                this.render();
+            });
+            peer.on('connection',conn=>{if(!current())return close(conn);this.incoming(conn);});
+            peer.on('error',e=>{
+                if(!current())return;
+                if(e && e.type==='unavailable-id' && this.creating && attempt<5){
+                    clearTimeout(timeout);this.peer=null;destroy(peer);this.openPeer(Peer,generation,attempt+1);return;
+                }
+                if(this.creating){clearTimeout(timeout);this.stop();this.status=errorText(e);}
+                else if(!this.approved){this.status=errorText(e);}
+                this.render();
+            });
+            peer.on('disconnected',()=>{
+                if(!current())return;
+                if(!this.approved){this.status='Сигналинг отключён';this.render();}
+                try{if(!peer.destroyed)peer.reconnect();}catch(_){}
+            });
+            peer.on('close',()=>{clearTimeout(timeout);if(current()){this.stop();this.status='Комната закрыта';this.render();}});
+        }
+        incoming(conn) {
+            if(!conn || this.conn || this.pending || !conn.metadata || conn.metadata.app!==VERSION){
+                if(conn){conn.on('open',()=>{send(conn,{kind:'reject',reason:'Комната занята или несовместима'},false);setTimeout(()=>close(conn),100);});setTimeout(()=>close(conn),1500);}
+                return;
+            }
+            this.pending=conn;this.status='Ожидает подтверждения';this.pendingUntil=now()+30000;this.render();
+            conn.on('open',()=>{
+                if(this.pending===conn)send(conn,{kind:'pending'},false);
+                else if(this.conn===conn)send(conn,{kind:'approved'},false);
+                else close(conn);
+            });
+            conn.on('data',p=>{
+                if(this.pending===conn){if(p&&p.kind==='hello')send(conn,{kind:'pending'},false);return;}
+                if(this.conn!==conn||!this.approved||!p||typeof p!=='object')return;
+                if(p.kind==='hello'){send(conn,{kind:'approved'},false);return;}
+                if(p.kind==='pong'&&this.ping&&p.id===this.ping.id){
+                    const rtt=now()-this.ping.at;this.ping=null;
+                    if(rtt>=0&&rtt<10000)this.rtt=Math.round(rtt);
+                    return;
+                }
+                if(goodPacket(p))this.receive(p);
+            });
+            const gone=()=>{
+                if(this.pending===conn){this.pending=null;this.status='Ожидаем телефон';this.render();}
+                if(this.conn===conn)this.drop('Связь потеряна',false);
+            };
+            conn.on('close',gone);conn.on('error',gone);
+        }
+        accept() {
+            const conn=this.pending;if(!conn)return;
+            this.conn=conn;this.pending=null;this.approved=true;this.status='Подключён';
+            this.lastSeq=-1;this.edges=edgeZero();this.needsBaseline=false;this.minDelay=Infinity;
+            this.acceptedAt=now();this.lastEcho=0;this.lastPacket=-Infinity;this.raw=zero();this.events={};this.slot=0;this.fresh=false;this.rtt=null;this.ping=null;this.lastPing=0;
+            send(conn,{kind:'approved'},false);this.render();
+        }
+        reject() {
+            const conn=this.pending;if(!conn)return;
+            this.pending=null;send(conn,{kind:'reject',reason:'Host отклонил подключение'},false);
+            setTimeout(()=>close(conn),100);this.status='Ожидаем телефон';this.render();
+        }
+        drop(message='Геймпад отключён',notify=true) {
+            const conn=this.conn;this.conn=null;this.approved=false;
+            if(conn&&notify){send(conn,{kind:'reject',reason:message},false);setTimeout(()=>close(conn),100);}else close(conn);
+            this.clearGameplay();this.rtt=null;this.ping=null;this.status=message;this.render();
+        }
+        stop() {
+            this.generation++;this.creating=false;
+            const peer=this.peer,conn=this.conn,pending=this.pending;
+            this.peer=this.conn=this.pending=null;this.approved=false;this.room='';
+            if(this.timer!==null)clearInterval(this.timer);this.timer=null;
+            close(conn);close(pending);destroy(peer);
+            this.clearGameplay();this.rtt=null;this.ping=null;this.status='Комната не создана';this.render();
+        }
+        clearGameplay() {
+            this.raw=zero();this.events={};this.slot=0;this.frame=neutralFrame();
+            this.lastPacket=-Infinity;this.needsBaseline=true;this.fresh=false;
+        }
+        receive(p) {
+            if(p.seq<=this.lastSeq)return;
+            const received=now(),delay=received-p.t;
+            if(delay<this.minDelay)this.minDelay=delay;
+            // Relative clock offset excludes snapshots held in the network queue.
+            if(delay-this.minDelay>TIMEOUT)return;
+            this.lastSeq=p.seq;
+            if(document.hidden){this.clearGameplay();return;}
+            if(this.fresh&&received-this.lastPacket>TIMEOUT)this.clearGameplay();
+            if(p.reset){
+                this.clearGameplay();this.edges={...p.edge};
+            }else{
+                if(!this.needsBaseline){
+                    for(const k of COMMANDS){
+                        if(p.edge[k]>this.edges[k]){
+                            this.events[k]=true;
+                            if(k==='slot')this.slot=p.slot;
+                        }
+                    }
+                }
+                for(const k of COMMANDS)this.edges[k]=Math.max(this.edges[k],p.edge[k]);
+                this.needsBaseline=false;
+                this.raw={lx:p.lx,ly:p.ly,rx:p.rx,ry:p.ry,ah:p.ah};
+            }
+            this.lastPacket=received;this.fresh=true;
+            // Echo device timestamp independently of host clock; no input echo amplification.
+            if(!this.lastEcho||received-this.lastEcho>=250){this.lastEcho=received;send(this.conn,{kind:'echo',seq:p.seq,t:p.t});}
+        }
+        expire() {
+            if(this.fresh&&(!this.approved||document.hidden||now()-this.lastPacket>TIMEOUT))this.clearGameplay();
+        }
+        sample() {
+            this.expire();
+            if(!this.fresh)return this.frame=neutralFrame();
+            const frame={...this.raw,events:this.events,slot:this.slot};
+            this.events={};this.frame=frame;return frame;
+        }
+        tick() {
+            if(this.pending&&now()>this.pendingUntil)this.reject();
+            if(this.approved&&this.conn&&!this.conn.open&&now()-this.acceptedAt>15000)this.drop('Время подключения истекло');
+            this.expire();
+            if(this.approved&&this.conn&&this.conn.open&&now()-this.lastPing>=500){
+                this.lastPing=now();const id=++this.pingId;
+                if(send(this.conn,{kind:'ping',id}))this.ping={id,at:this.lastPing};
+            }
+            this.render();
+        }
+        render() {
+            const fresh=this.approved&&this.fresh;
+            const linkState=this.approved?(fresh?'Пад подключён':'Пад: нет ввода'):this.status;
+            const ping=fresh&&this.rtt!==null?this.rtt+' мс':'— мс';
+            const detail=linkState+' · '+ping;
+            setText('bvHostStatus',detail);
+            setText('bvHostRoom',this.room||'----');
+            setText('bvRemoteHudText','🎮 '+(this.room?this.room+' · ':'')+detail);
+            show('bvHostCreate',!this.room&&!this.creating);
+            show('bvHostStop',!!this.room||this.creating);
+            show('bvHostShare',!!this.room);
+            show('bvHostKick',this.approved);
+            show('bvHostPending',!!this.pending);
+            show('bvRemoteHud',!!this.room||this.creating);
+            show('bvHudPending',!!this.pending);
+            const hide=fresh&&this.hideTouch;
+            if(hide&&!document.body.classList.contains('bv-hide-touch')&&this.onHideLocal)this.onHideLocal();
+            document.body.classList.toggle('bv-hide-touch',hide);
+        }
+    }
+
+    function controller() {
+        const roomField=$('bvPadRoom'),button=$('bvPadConnect');
+        roomField.value=cleanRoom(new URLSearchParams(location.search).get('room'));
+        let peer=null,conn=null,generation=0,timer=null,approved=false,busy=false;
+        let packet=zero(),edges=edgeZero(),slot=0,seq=0,resetPending=false,lastHello=-Infinity,lastIncoming=-Infinity,lastStatus=-Infinity,rtt=null;
+        const sticks=new Map(),held=new Map();
+        const status=msg=>setText('bvPadStatus',msg);
+        function updateStatus(){
+            if(!approved)return;
+            const alive=now()-lastIncoming<1600;
+            status((alive?'Подключён':'Нет ответа Host')+' · '+(alive&&rtt!==null?rtt+' мс':'— мс'));
+        }
+        function updateButton(){button.textContent=busy||approved?'Отключить':'Подключить';roomField.disabled=busy||approved;}
+        function neutral(sendNow=true){
+            packet=zero();
+            for(const [el] of sticks){el.querySelector('.bv-stick-knob').style.transform='translate(-50%,-50%)';}
+            for(const [el] of held)el.classList.remove('bv-held');
+            sticks.clear();held.clear();resetPending=true;
+            if(sendNow)sendInput();
+        }
+        function sendInput(){
+            if(!approved||!conn||!conn.open)return;
+            const reset=resetPending;
+            const buttons=new Set(Array.from(held.values(),x=>x.command));
+            const p={kind:'input',...packet,j:buttons.has('j'),a:buttons.has('a'),sl:buttons.has('sl'),sc:buttons.has('sc'),ex:buttons.has('ex'),mode:buttons.has('mode'),lb:buttons.has('lb'),rb:buttons.has('rb'),start:buttons.has('start'),full:buttons.has('full'),slot,seq:++seq,t:now(),edge:{...edges},reset};
+            if(send(conn,p)&&reset)resetPending=false;
+        }
+        function tick(){
+            if(conn&&conn.open&&!approved&&now()-lastHello>500){lastHello=now();send(conn,{kind:'hello'});}
+            if(approved&&!document.hidden)sendInput();
+            if(now()-lastStatus>250){lastStatus=now();updateStatus();}
+            if(approved&&now()-lastIncoming>6000)disconnect('Host не отвечает. Подключись снова.');
+        }
+        function disconnect(message='Не подключён · — мс'){
+            generation++;approved=false;busy=false;
+            neutral(false);resetPending=false;
+            const oldConn=conn,oldPeer=peer;conn=peer=null;
+            if(timer!==null)clearInterval(timer);timer=null;
+            close(oldConn);destroy(oldPeer);rtt=null;updateButton();status(message);
+        }
+        async function connect(){
+            if(busy||approved){disconnect();return;}
+            const room=cleanRoom(roomField.value);roomField.value=room;
+            if(!validRoom(room)){status('Введи 4 символа кода Host');return;}
+            const g=++generation;
+            busy=true;updateButton();status('Подключение…');
+            try{
+                const Peer=await loadPeer();if(g!==generation)return;
+                peer=new Peer(peerOptions);
+                const active=()=>g===generation;
+                peer.on('open',()=>{
+                    if(!active())return;
+                    conn=peer.connect(PREFIX+room,{reliable:false,ordered:false,serialization:'json',metadata:{app:VERSION}});
+                    conn.on('open',()=>{if(!active())return;status('Ждём разрешения Host…');send(conn,{kind:'hello'});});
+                    conn.on('data',p=>{
+                        if(!active()||!p||typeof p!=='object')return;
+                        if(p.kind==='pending'&&!approved){status('Подтверди подключение на Host');return;}
+                        if(p.kind==='reject'){disconnect(typeof p.reason==='string'?p.reason.slice(0,100):'Host отключил пад');return;}
+                        if(p.kind==='approved'&&!approved){
+                            packet=zero();edges=edgeZero();slot=0;seq=0;resetPending=false;
+                            approved=true;busy=false;lastIncoming=now();updateButton();updateStatus();sendInput();return;
+                        }
+                        if(!approved)return;
+                        if(p.kind==='ping'&&count(p.id)){lastIncoming=now();send(conn,{kind:'pong',id:p.id});}
+                        if(p.kind==='echo'&&count(p.seq)&&p.seq<=seq&&finite(p.t)){
+                            const trip=now()-p.t;if(trip>=0&&trip<10000){lastIncoming=now();rtt=Math.round(trip);}
+                        }
+                    });
+                    conn.on('close',()=>{if(active())disconnect('Связь потеряна · — мс');});
+                    conn.on('error',e=>{if(active())disconnect(errorText(e));});
+                });
+                peer.on('error',e=>{if(active()&&!approved)disconnect(errorText(e));});
+                peer.on('disconnected',()=>{if(active()){if(!approved)disconnect('Сигналинг отключён');else try{peer.reconnect();}catch(_){}}});
+                peer.on('close',()=>{if(active())disconnect('Связь закрыта · — мс');});
+                timer=setInterval(tick,PERIOD);
+                setTimeout(()=>{if(active()&&!approved)disconnect('Время подключения истекло');},45000);
+            }catch(e){if(g===generation)disconnect(e.message||'Ошибка подключения');}
+        }
+        button.addEventListener('click',connect);
+        roomField.addEventListener('input',()=>roomField.value=cleanRoom(roomField.value));
+        roomField.addEventListener('keydown',event=>{if(event.key==='Enter')connect();});
+        $('bvPadLocalFull').addEventListener('click',async()=>{
+            try{
+                if(document.fullscreenElement)await document.exitFullscreen();
+                else if(document.documentElement.requestFullscreen){await document.documentElement.requestFullscreen();if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape');}
+            }catch(_){}
+        });
+        for(const el of document.querySelectorAll('#remoteController [data-stick]')){
+            const side=el.dataset.stick;
+            function move(e){
+                if(sticks.get(el)!==e.pointerId)return;
+                const r=el.getBoundingClientRect(),radius=Math.max(1,r.width*.34);
+                let x=(e.clientX-r.left-r.width/2)/radius,y=(e.clientY-r.top-r.height/2)/radius;
+                const length=Math.hypot(x,y);if(length>1){x/=length;y/=length;}
+                if(length<.09){x=0;y=0;}
+                packet[side+'x']=x;packet[side+'y']=side==='l'?-y:y;
+                el.querySelector('.bv-stick-knob').style.transform='translate(calc(-50% + '+x*radius+'px),calc(-50% + '+y*radius+'px))';
+            }
+            const end=e=>{
+                if(sticks.get(el)!==e.pointerId)return;
+                sticks.delete(el);packet[side+'x']=packet[side+'y']=0;
+                el.querySelector('.bv-stick-knob').style.transform='translate(-50%,-50%)';sendInput();
+            };
+            el.addEventListener('pointerdown',e=>{if(!approved||sticks.has(el)||e.button!==0)return;e.preventDefault();sticks.set(el,e.pointerId);try{el.setPointerCapture(e.pointerId);}catch(_){}move(e);sendInput();});
+            el.addEventListener('pointermove',move);
+            for(const name of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(name,end);
+        }
+        function press(command,selectedSlot){
+            if(!approved)return;
+            if(command==='slot')slot=selectedSlot;
+            edges[command]++;
+            if(command==='a')packet.ah=true;
+            sendInput();
+        }
+        for(const el of document.querySelectorAll('#remoteController [data-command],#remoteController [data-slot]')){
+            const command=el.dataset.command||'slot',selectedSlot=Number(el.dataset.slot)||0;
+            el.addEventListener('pointerdown',e=>{
+                if(!approved||held.has(el)||e.button!==0)return;
+                e.preventDefault();held.set(el,{id:e.pointerId,command});el.classList.add('bv-held');
+                try{el.setPointerCapture(e.pointerId);}catch(_){}press(command,selectedSlot);
+            });
+            const release=e=>{
+                const value=held.get(el);if(!value||value.id!==e.pointerId)return;
+                held.delete(el);el.classList.remove('bv-held');
+                if(command==='a')packet.ah=false;
+                sendInput();
+            };
+            for(const name of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(name,release);
+            el.addEventListener('click',e=>{if(e.detail!==0||!approved)return;press(command,selectedSlot);if(command==='a'){packet.ah=false;sendInput();}});
+        }
+        window.addEventListener('blur',()=>neutral());
+        document.addEventListener('visibilitychange',()=>{if(document.hidden)neutral();});
+        window.addEventListener('pagehide',()=>{neutral();disconnect();});
+        window.addEventListener('pointercancel',()=>neutral());
+        updateButton();
+    }
+    if(window.BLOX_PAD_ROLE)controller();
+    else {window.remotePad=new HostPad();window.remotePad.wireUI();}
+})();
+</script>
     <script>
+    if (!window.BLOX_PAD_ROLE) {
+      const bootBloxverse = () => {
         /**
          * ============================================================================
-         * BLOXVERSE 3D — ПОЛНОЭКРАННАЯ ПЛАТФОРМА С 12 ИГРАМИ НА THREE.JS
+         * BLOXVERSE 3D — ПОЛНОЭКРАННАЯ ПЛАТФОРМА С 17 ИГРАМИ НА THREE.JS
          * ============================================================================
          */
 
@@ -864,7 +1385,7 @@
         const sfx = new SoundFX();
 
         // ----------------------------------------------------------------------------
-        // 3. КАТАЛОГ 12 ИГР ПЛАТФОРМЫ
+        // 3. КАТАЛОГ 17 ИГР ПЛАТФОРМЫ
         // ----------------------------------------------------------------------------
         const GAMES = [
             {
@@ -956,7 +1477,7 @@
                 gradient: 'from-sky-400 via-emerald-600 to-amber-800',
                 emoji: '🧱⛏️',
                 online: '4.1K',
-                desc: 'Мини-остров из блоков со всеми персонажами BLOXVERSE! Ломай и ставь Траву, Землю, Камень, Дерево и Алмазные блоки!'
+                desc: 'Мини-остров из блоков со всеми персонажами BLOXVERSE! Нажимай на конкретные грани блоков, чтобы строить и ломать. Свайп вращает камеру без лишних действий!'
             },
             {
                 id: 'jupiter_keys',
@@ -987,6 +1508,56 @@
                 emoji: '🌙🚀',
                 online: '2.1K',
                 desc: 'Низкая лунная гравитация, огромная Земля в небе, парящие астероиды, батут-кратеры и золотая ракета на финише!'
+            },
+            {
+                id: 'jupiter_surface',
+                title: 'Юпитер: Ключи атакуют!',
+                tag: 'КОСМОС • ИМПУЛЬС',
+                tagColor: 'bg-orange-400 text-slate-950',
+                gradient: 'from-orange-500 via-red-700 to-indigo-950',
+                emoji: '🪐🔑',
+                online: 'НОВАЯ',
+                desc: 'Бегай по фантастической станции на Юпитере, отбивай атаки мультяшных ключей, открывай контейнеры с монетами, новыми импульсами и зарядами.'
+            },
+            {
+                id: 'lantern_archive',
+                title: 'Архив Светлячков: 100 дверей',
+                tag: 'ХОРРОР • ТАЙНА',
+                tagColor: 'bg-violet-400 text-white',
+                gradient: 'from-indigo-800 via-slate-900 to-black',
+                emoji: '🚪🕯️',
+                online: 'НОВАЯ',
+                desc: 'Пройди 100 таинственных комнат. Активируй печати, встречай необычных существ и слушай дружелюбных светлячков.'
+            },
+            {
+                id: 'sky_courier',
+                title: 'Небесная почта: Острова',
+                tag: 'ПАРКУР • ДОСТАВКА',
+                tagColor: 'bg-cyan-300 text-slate-950',
+                gradient: 'from-sky-400 via-blue-500 to-violet-600',
+                emoji: '📦☁️',
+                online: 'НОВАЯ',
+                desc: 'Забери посылки, прыгай по парящим островам, доставь шесть заказов и получи BloxCoins.'
+            },
+            {
+                id: 'crystal_cave',
+                title: 'Кристальная пещера',
+                tag: 'ПОИСК • ПРИКЛЮЧЕНИЕ',
+                tagColor: 'bg-purple-400 text-white',
+                gradient: 'from-purple-500 via-indigo-800 to-slate-950',
+                emoji: '💎🗻',
+                online: 'НОВАЯ',
+                desc: 'Исследуй пещеру, поднимись на уступы, найди шесть разноцветных кристаллов и активируй выход.'
+            },
+            {
+                id: 'robot_garden',
+                title: 'Робо-сад: Энергия',
+                tag: 'СИМУЛЯТОР • РОБОТЫ',
+                tagColor: 'bg-emerald-300 text-slate-950',
+                gradient: 'from-emerald-400 via-teal-600 to-slate-800',
+                emoji: '🤖🌱',
+                online: 'НОВАЯ',
+                desc: 'Носи батареи со станции к спящим роботам, оживи все шесть и восстанови сад!'
             }
         ];
 
@@ -1063,8 +1634,8 @@
 
         try {
             const saved = JSON.parse(localStorage.getItem('bloxverse_v3_save') || '{}');
-            if (typeof saved.coins === 'number') state.coins = saved.coins;
-            if (saved.selectedSkinId && SKINS.some(s => s.id === saved.selectedSkinId)) {
+            if (Number.isSafeInteger(saved?.coins) && saved.coins >= 0) state.coins = saved.coins;
+            if (saved?.selectedSkinId && SKINS.some(s => s.id === saved.selectedSkinId)) {
                 state.selectedSkinId = saved.selectedSkinId;
             }
         } catch (e) {}
@@ -1072,8 +1643,8 @@
         function saveProgress() {
             try {
                 localStorage.setItem('bloxverse_v3_save', JSON.stringify({
-                    coins: state.coins,
-                    selectedSkinId: state.selectedSkinId
+                    coins: Number.isSafeInteger(state.coins) && state.coins >= 0 ? state.coins : 50,
+                    selectedSkinId: SKINS.some(s => s.id === state.selectedSkinId) ? state.selectedSkinId : SKINS[0].id
                 }));
             } catch (e) {}
         }
@@ -1084,11 +1655,13 @@
             const narrowScreen = Math.min(window.innerWidth, window.innerHeight) <= 920 && hasTouch;
             state.detectedMobile = Boolean(narrowScreen || uaMobile);
 
+            const previousMobile = state.isMobileActive;
             if (state.deviceModeSetting === 'auto') {
                 state.isMobileActive = state.detectedMobile;
             } else {
                 state.isMobileActive = (state.deviceModeSetting === 'mobile');
             }
+            if (previousMobile !== state.isMobileActive) resetInput();
             applyControlModeUI();
             checkPortraitOrientationHint();
         }
@@ -1590,11 +2163,12 @@
             canvas.addEventListener('touchstart', e => { if (e.touches.length) startDrag(e.touches[0].clientX); }, { passive: true });
             canvas.addEventListener('touchmove', e => { if (e.touches.length) moveDrag(e.touches[0].clientX); }, { passive: true });
             canvas.addEventListener('touchend', endDrag);
+            canvas.addEventListener('touchcancel', endDrag);
         }
 
         function updatePreviewCharacter() {
             if (!previewScene) return;
-            if (previewRig) previewScene.remove(previewRig.root);
+            if (previewRig) removeOwnedObject(previewRig.root);
             previewRig = buildRobloxCharacter(state.selectedSkinId, false);
             previewScene.add(previewRig.root);
         }
@@ -1671,6 +2245,32 @@
             return tex;
         }
 
+        // Release each owned GPU resource once, including shared materials inside a subtree.
+        function disposeObject3D(root) {
+            const geometries = new Set(), materials = new Set(), textures = new Set();
+            root.traverse(obj => {
+                if (obj.geometry) geometries.add(obj.geometry);
+                if (obj.material) {
+                    for (const material of [].concat(obj.material)) {
+                        if (!material) continue;
+                        materials.add(material);
+                        for (const value of Object.values(material)) {
+                            if (value && value.isTexture) textures.add(value);
+                        }
+                    }
+                }
+            });
+            geometries.forEach(resource => resource.dispose());
+            materials.forEach(resource => resource.dispose());
+            textures.forEach(resource => resource.dispose());
+        }
+
+        function removeOwnedObject(obj) {
+            if (!obj) return;
+            if (obj.parent) obj.parent.remove(obj);
+            disposeObject3D(obj);
+        }
+
         function initGameEngine() {
             const canvas = document.getElementById('gameCanvas');
             renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
@@ -1711,7 +2311,8 @@
         }
 
         function rebuildPlayerAvatar() {
-            if (playerRig) scene.remove(playerRig.root);
+            if (playerRig) removeOwnedObject(playerRig.root);
+            heldItemMesh = null;
             playerRig = buildRobloxCharacter(state.selectedSkinId, true);
             playerRig.root.position.copy(player.pos);
             scene.add(playerRig.root);
@@ -1721,7 +2322,7 @@
         function setHeldItem(meshOrNull) {
             if (!playerRig) return;
             while (playerRig.rightHandSocket.children.length > 0) {
-                playerRig.rightHandSocket.remove(playerRig.rightHandSocket.children[0]);
+                removeOwnedObject(playerRig.rightHandSocket.children[0]);
             }
             heldItemMesh = meshOrNull;
             if (meshOrNull) {
@@ -1824,7 +2425,16 @@
                 );
                 miniBlock.position.set(0, 0.05, 0.35);
                 setHeldItem(miniBlock);
-            } else if (g === 'horror') {
+            } else if (g === 'jupiter_surface') {
+                const item=new THREE.Group();
+                const type=pulseTypes[modeData.energy || 0];
+                exBox(item,0,0.04,0.30,.38,.38,.58,0x334155);
+                exOrb(item,0,.04,.65,.24,type.color);
+                exRing(item,0,.04,.65,.28,type.color).rotation.x=0;
+                setHeldItem(item);
+            } else if (g === 'robot_garden') {
+                updateGardenHeld();
+            } else if (g === 'horror' || g === 'lantern_archive') {
                 const torch = new THREE.Group();
                 const body = new THREE.Mesh(
                     new THREE.CylinderGeometry(0.08, 0.07, 0.65, 10),
@@ -1915,12 +2525,14 @@
         function spawnParticles(pos, colorHex, count = 10, speed = 6) {
             const geo = new THREE.BoxGeometry(0.22, 0.22, 0.22);
             const mat = new THREE.MeshBasicMaterial({ color: colorHex });
+            const batch = { remaining: count, geo, mat };
             for (let i = 0; i < count; i++) {
                 const m = new THREE.Mesh(geo, mat);
                 m.position.copy(pos);
                 levelGroup.add(m);
                 particles.push({
                     mesh: m,
+                    batch,
                     vel: new THREE.Vector3(
                         (Math.random() - 0.5) * speed,
                         Math.random() * speed * 0.9 + 2,
@@ -1932,11 +2544,18 @@
         }
 
         // ----------------------------------------------------------------------------
-        // 9. ПОСТРОЕНИЕ КАЖДОЙ ИЗ 12 ИГР
+        // 9. ПОСТРОЕНИЕ КАЖДОЙ ИЗ 17 ИГР
         // ----------------------------------------------------------------------------
         function buildGameWorld(gameId) {
             state.currentGame = gameId;
-            while (levelGroup.children.length > 0) levelGroup.remove(levelGroup.children[0]);
+            document.body.classList.toggle('bloxcraft-active', gameId === 'bloxcraft');
+            document.getElementById('pcActionHint').textContent=gameId==='bloxcraft'?'Клик по блоку — строить/ломать; перетаскивание — камера':'ЛКМ / E — Действие / Огонь';
+            resetInput();
+            setContextPrompt(false);
+            flushContextPrompt();
+            setHeldItem(null);
+            disposeObject3D(levelGroup);
+            levelGroup.clear();
             platforms = [];
             spinners = [];
             collectibles = [];
@@ -2590,7 +3209,7 @@
                 setupBloxCraftHotbar();
                 updateHeldItem();
                 player.spawnPoint.set(0, 5.0, 4);
-                showToast('🧱 BloxCraft! [1-5] Выбор блока, [E]/ЛКМ — Ставить или Ломать!', 'border-lime-300 text-lime-100');
+                showToast('🧱 BloxCraft: нажми на грань блока — поставить или сломать. Свайп/перетаскивание — камера. [E] — центр, [Q] — режим.', 'border-lime-300 text-lime-100');
             }
 
             // ========================================================================
@@ -2776,12 +3395,31 @@
                 showToast('🌙 Лунная гравитация включена! Прыжки в 2.5 раза выше — долети до ракеты!', 'border-indigo-300 text-indigo-100');
             }
 
+            if (EXPANSION_GAMES.has(gameId)) buildExpansionWorld(gameId);
             respawnPlayer(false);
             updateHudUI();
         }
 
         function respawnPlayer(playSound = true) {
             player.pos.copy(player.spawnPoint);
+            if (state.currentGame === 'bloxcraft') {
+                const pos = player.pos;
+                // Find clearance if a newly built block occupies the spawn position.
+                for (let attempt = 0; attempt <= modeData.blocks.size; attempt++) {
+                    voxelBounds.min.set(pos.x - player.radius, pos.y, pos.z - player.radius);
+                    voxelBounds.max.set(pos.x + player.radius, pos.y + player.height, pos.z + player.radius);
+                    let nextY = pos.y;
+                    for (const { box } of voxelCandidates(voxelBounds)) {
+                        if (voxelBounds.min.x < box.max.x && voxelBounds.max.x > box.min.x &&
+                            voxelBounds.min.z < box.max.z && voxelBounds.max.z > box.min.z &&
+                            pos.y < box.max.y && pos.y + player.height > box.min.y) {
+                            nextY = Math.max(nextY, box.max.y);
+                        }
+                    }
+                    if (nextY === pos.y) break;
+                    pos.y = nextY;
+                }
+            }
             player.vel.set(0, 0, 0);
             player.isGrounded = false;
             player.hp = player.maxHp;
@@ -2909,18 +3547,23 @@
         };
 
         window.addEventListener('keydown', e => {
+            if (e.target instanceof HTMLElement && (e.target.isContentEditable ||
+                ['INPUT', 'TEXTAREA', 'SELECT'].includes(e.target.tagName))) return;
+            if (e.repeat && ['KeyF', 'ShiftLeft', 'ShiftRight', 'KeyQ', 'KeyR'].includes(e.code)) return;
             if (e.code === 'KeyF') {
                 toggleFullscreenMode();
                 return;
             }
             if (!state.isPlaying) return;
             input.keys[e.code] = true;
+            if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) e.preventDefault();
 
             if (e.code === 'Space') {
                 input.jumpPressed = true;
                 if (state.currentGame === 'jupiter_keys') input.actionPressed = true;
             }
             if (e.code === 'KeyE') {
+                if(e.repeat && (state.currentGame==='bloxcraft'||EXPANSION_GAMES.has(state.currentGame)))return;
                 input.actionPressed = true;
                 input.actionHeld = true;
             }
@@ -2955,18 +3598,22 @@
         });
 
         let isMouseRotating = false;
+        let voxelMouseGesture = null;
+        let voxelTouchGesture = null;
+        const gestureThreshold = 9;
         let lastMouseX = 0;
         let lastMouseY = 0;
         const gameCanvas = document.getElementById('gameCanvas');
 
         gameCanvas.addEventListener('mousedown', e => {
             if (!state.isPlaying || state.isMobileActive) return;
+            if(state.currentGame==='bloxcraft' && e.button===0) {
+                voxelMouseGesture={x:e.clientX,y:e.clientY,lastX:e.clientX,lastY:e.clientY,dragged:false};
+                return;
+            }
             if (e.button === 0) {
                 input.actionPressed = true;
                 input.actionHeld = true;
-                isMouseRotating = true;
-                lastMouseX = e.clientX;
-                lastMouseY = e.clientY;
             } else if (e.button === 2) {
                 if (state.currentGame === 'shooter' && modeData.weaponIndex === 3) {
                     toggleSniperScope();
@@ -2980,6 +3627,17 @@
 
         window.addEventListener('mousemove', e => {
             if (!state.isPlaying || state.isMobileActive) return;
+            if(voxelMouseGesture && state.currentGame==='bloxcraft'){
+                const g=voxelMouseGesture;
+                if(!(e.buttons&1)){voxelMouseGesture=null;return;}
+                if(!g.dragged && Math.hypot(e.clientX-g.x,e.clientY-g.y)>gestureThreshold)g.dragged=true;
+                if(g.dragged){
+                    const sens=.0055*state.cameraSensitivity;
+                    camState.yaw-=(e.clientX-g.lastX)*sens;
+                    camState.pitch=THREE.MathUtils.clamp(camState.pitch+(e.clientY-g.lastY)*sens,-.35,1.32);
+                }
+                g.lastX=e.clientX;g.lastY=e.clientY;return;
+            }
             if (isMouseRotating) {
                 const dx = e.clientX - lastMouseX;
                 const dy = e.clientY - lastMouseY;
@@ -2991,9 +3649,14 @@
             }
         });
 
-        window.addEventListener('mouseup', () => {
-            isMouseRotating = false;
-            input.actionHeld = false;
+        window.addEventListener('mouseup', e => {
+            if(e.button===0 && voxelMouseGesture){
+                const g=voxelMouseGesture;voxelMouseGesture=null;
+                if(!g.dragged && Math.hypot(e.clientX-g.x,e.clientY-g.y)<=gestureThreshold &&
+                   e.target===gameCanvas && state.isPlaying && state.currentGame==='bloxcraft')editVoxelAt(e.clientX,e.clientY);
+            }
+            if (e.button === 2) isMouseRotating = false;
+            if (e.button === 0) input.actionHeld = false;
         });
 
         gameCanvas.addEventListener('contextmenu', e => e.preventDefault());
@@ -3079,7 +3742,8 @@
                 if (camTouchId === null) {
                     camTouchId = t.identifier;
                     lastCamTouch = { x: t.clientX, y: t.clientY };
-                }
+                    if(state.currentGame==='bloxcraft')voxelTouchGesture={x:t.clientX,y:t.clientY,lastX:t.clientX,lastY:t.clientY,dragged:false,time:performance.now()};
+                } else if(voxelTouchGesture){voxelTouchGesture.dragged=true;}
             }
         }, { passive: false });
 
@@ -3089,6 +3753,16 @@
             for (let i = 0; i < e.changedTouches.length; i++) {
                 const t = e.changedTouches[i];
                 if (t.identifier === camTouchId) {
+                    if(voxelTouchGesture && state.currentGame==='bloxcraft'){
+                        const g=voxelTouchGesture;
+                        if(!g.dragged&&Math.hypot(t.clientX-g.x,t.clientY-g.y)>gestureThreshold)g.dragged=true;
+                        if(g.dragged){
+                            const sens=.0075*state.cameraSensitivity;
+                            camState.yaw-=(t.clientX-g.lastX)*sens;
+                            camState.pitch=THREE.MathUtils.clamp(camState.pitch+(t.clientY-g.lastY)*sens,-.35,1.32);
+                        }
+                        g.lastX=t.clientX;g.lastY=t.clientY;continue;
+                    }
                     const dx = t.clientX - lastCamTouch.x;
                     const dy = t.clientY - lastCamTouch.y;
                     lastCamTouch = { x: t.clientX, y: t.clientY };
@@ -3101,16 +3775,49 @@
 
         const endCamTouch = (e) => {
             for (let i = 0; i < e.changedTouches.length; i++) {
-                if (e.changedTouches[i].identifier === camTouchId) camTouchId = null;
+                const t=e.changedTouches[i];
+                if(t.identifier===camTouchId){
+                    const g=voxelTouchGesture;voxelTouchGesture=null;camTouchId=null;
+                    if(e.type==='touchend'&&g&&!g.dragged&&performance.now()-g.time<650&&Math.hypot(t.clientX-g.x,t.clientY-g.y)<=gestureThreshold&&state.isPlaying&&state.currentGame==='bloxcraft'){
+                        const target=document.elementFromPoint(t.clientX,t.clientY);
+                        if(target===cameraTouchZone || target===gameCanvas)editVoxelAt(t.clientX,t.clientY);
+                    }
+                }
             }
         };
         cameraTouchZone.addEventListener('touchend', endCamTouch);
         cameraTouchZone.addEventListener('touchcancel', endCamTouch);
 
+        function resetInput(clearRemote = true) {
+            inputResetVersion++;
+            if(clearRemote!==false)remotePad.clearGameplay();
+            input.keys = {};
+            input.forward = input.right = 0;
+            input.jumpPressed = input.actionPressed = input.actionHeld = false;
+            isMouseRotating = isDraggingPreview = false;
+            joystickTouchId = camTouchId = null;
+            voxelMouseGesture = voxelTouchGesture = null;
+            joystickStick.style.transform = 'translate(-50%, -50%)';
+            joystickBase.classList.add('opacity-65');
+            joystickBase.style.left = '90px';
+            joystickBase.style.top = 'auto';
+            joystickBase.style.bottom = '28px';
+            joystickBase.style.transform = 'none';
+        }
+        window.addEventListener('blur', resetInput);
+        window.remotePad.onHideLocal = () => resetInput(false);
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) resetInput();
+        });
+
         // Мобильные кнопки
         document.getElementById('btnMobileJump').addEventListener('touchstart', e => {
             e.preventDefault(); e.stopPropagation(); input.jumpPressed = true;
         }, { passive: false });
+
+        document.getElementById('btnMobileJump').addEventListener('touchcancel', () => {
+            input.jumpPressed = false;
+        });
 
         const btnMobileAction = document.getElementById('btnMobileAction');
         btnMobileAction.addEventListener('touchstart', e => {
@@ -3120,6 +3827,9 @@
         }, { passive: false });
         btnMobileAction.addEventListener('touchend', e => {
             e.preventDefault(); input.actionHeld = false;
+        }, { passive: false });
+        btnMobileAction.addEventListener('touchcancel', () => {
+            input.actionHeld = input.actionPressed = false;
         });
 
         document.getElementById('btnMobileExitCar').addEventListener('touchstart', e => {
@@ -3167,6 +3877,49 @@
         // ----------------------------------------------------------------------------
         // 11. ДЕЙСТВИЯ В ИГРАХ
         // ----------------------------------------------------------------------------
+        const voxelRaycaster = new THREE.Raycaster();
+        const voxelPointer = new THREE.Vector2();
+        function editVoxelAt(clientX,clientY) {
+            if(!state.isPlaying || state.currentGame!=='bloxcraft' || !modeData.blocks)return false;
+            const rect=gameCanvas.getBoundingClientRect();
+            if(rect.width<=0||rect.height<=0||clientX<rect.left||clientX>rect.right||clientY<rect.top||clientY>rect.bottom)return false;
+            voxelPointer.set((clientX-rect.left)/rect.width*2-1,1-(clientY-rect.top)/rect.height*2);
+            camera.updateMatrixWorld(true);
+            levelGroup.updateMatrixWorld(true);
+            voxelRaycaster.setFromCamera(voxelPointer,camera);
+            voxelRaycaster.far=90;
+            const hits=voxelRaycaster.intersectObjects(Array.from(modeData.blocks.values(),b=>b.mesh),false);
+            if(!hits.length)return false;
+            const hit=hits[0],bs=modeData.blockSize;
+            // All grid blocks are axis-aligned; mesh coordinates identify the exact selected cell.
+            const cell=hit.object.position;
+            const gx=Math.round(cell.x/bs),gy=Math.round(cell.y/bs),gz=Math.round(cell.z/bs);
+            const key=`${gx},${gy},${gz}`;
+            if(modeData.toolMode==='break'){
+                const target=modeData.blocks.get(key);if(!target)return false;
+                const pos=target.mesh.position.clone();
+                removeOwnedObject(target.mesh);
+                if(target.pObj){const i=platforms.indexOf(target.pObj);if(i!==-1)platforms.splice(i,1);}
+                modeData.blocks.delete(key);sfx.blockBreak();spawnParticles(pos,target.colorHex,10,6);
+                return true;
+            }
+            if(!hit.face)return false;
+            const normal=hit.face.normal;
+            const x=gx+Math.round(normal.x),y=gy+Math.round(normal.y),z=gz+Math.round(normal.z);
+            const newKey=`${x},${y},${z}`;
+            if(modeData.blocks.has(newKey))return false;
+            const wx=x*bs,wy=y*bs,wz=z*bs,half=bs/2;
+            // Never place a solid voxel inside the character.
+            if(Math.abs(wx-player.pos.x)<half+player.radius && Math.abs(wz-player.pos.z)<half+player.radius && wy+half>player.pos.y && wy-half<player.pos.y+player.height)return false;
+            const bInfo=modeData.blockTypes[modeData.selectedBlockIdx];if(!bInfo)return false;
+            const mesh=new THREE.Mesh(new THREE.BoxGeometry(bs,bs,bs),new THREE.MeshStandardMaterial({color:bInfo.color,roughness:.7}));
+            mesh.position.set(wx,wy,wz);mesh.castShadow=true;mesh.receiveShadow=true;levelGroup.add(mesh);
+            const box=new THREE.Box3().setFromCenterAndSize(mesh.position,new THREE.Vector3(bs,bs,bs));
+            const pObj={mesh,box,type:'voxel',w:bs,h:bs,d:bs,basePos:mesh.position.clone(),extra:{key:newKey},active:true};
+            platforms.push(pObj);modeData.blocks.set(newKey,{gx:x,gy:y,gz:z,mesh,pObj,colorHex:bInfo.color});
+            sfx.blockPlace();spawnParticles(mesh.position,bInfo.color,6,4);return true;
+        }
+
         function handlePrimaryAction() {
             const g = state.currentGame;
 
@@ -3195,42 +3948,12 @@
             }
 
             if (g === 'bloxcraft') {
-                const bs = modeData.blockSize;
-                const dirX = Math.sin(player.yaw);
-                const dirZ = Math.cos(player.yaw);
-                const gx = Math.round((player.pos.x + dirX * 3.0) / bs);
-                const gy = Math.round((player.pos.y + 1.0) / bs);
-                const gz = Math.round((player.pos.z + dirZ * 3.0) / bs);
-                const key = `${gx},${gy},${gz}`;
-
-                if (modeData.toolMode === 'place') {
-                    if (!modeData.blocks.has(key)) {
-                        const bInfo = modeData.blockTypes[modeData.selectedBlockIdx];
-                        const wx = gx * bs, wy = gy * bs, wz = gz * bs;
-                        const mesh = new THREE.Mesh(
-                            new THREE.BoxGeometry(bs, bs, bs),
-                            new THREE.MeshStandardMaterial({ color: bInfo.color, roughness: 0.7 })
-                        );
-                        mesh.position.set(wx, wy, wz);
-                        mesh.castShadow = true; mesh.receiveShadow = true;
-                        levelGroup.add(mesh);
-                        const box = new THREE.Box3().setFromCenterAndSize(new THREE.Vector3(wx, wy, wz), new THREE.Vector3(bs, bs, bs));
-                        const pObj = { mesh, box, type: 'voxel', w: bs, h: bs, d: bs, basePos: mesh.position.clone(), extra: { key }, active: true };
-                        platforms.push(pObj);
-                        modeData.blocks.set(key, { gx, gy, gz, mesh, pObj, colorHex: bInfo.color });
-                        sfx.blockPlace();
-                        spawnParticles(mesh.position, bInfo.color, 6, 4);
-                    }
-                } else {
-                    const target = modeData.blocks.get(key) || modeData.blocks.get(`${gx},${gy - 1},${gz}`);
-                    if (target) {
-                        levelGroup.remove(target.mesh);
-                        if (target.pObj) target.pObj.active = false;
-                        modeData.blocks.delete(`${target.gx},${target.gy},${target.gz}`);
-                        sfx.blockBreak();
-                        spawnParticles(target.mesh.position, target.colorHex, 10, 6);
-                    }
-                }
+                const rect=gameCanvas.getBoundingClientRect();
+                editVoxelAt(rect.left+rect.width/2,rect.top+rect.height/2);
+                return;
+            }
+            if (g === 'jupiter_surface') {
+                launchJupiterPulse();
                 return;
             }
 
@@ -3305,17 +4028,21 @@
         }
 
         // ----------------------------------------------------------------------------
-        // 12. ФИЗИКА И ЛОГИКА ВСЕХ 12 ИГР
+        // 12. ФИЗИКА И ЛОГИКА ВСЕХ 17 ИГР
         // ----------------------------------------------------------------------------
+        let contextPromptState = { show: false, icon: '', text: '' };
         function setContextPrompt(show, icon = '⚡', text = '', callback = null) {
-            const box = document.getElementById('contextPrompt');
             currentContextAction = callback;
+            contextPromptState = { show, icon, text };
+        }
+
+        function flushContextPrompt() {
+            const { show, icon, text } = contextPromptState;
+            const box = document.getElementById('contextPrompt');
+            if (box.classList.contains('hidden') === show) box.classList.toggle('hidden', !show);
             if (show) {
-                box.classList.remove('hidden');
-                document.getElementById('contextPromptIcon').textContent = icon;
-                document.getElementById('contextPromptText').textContent = text;
-            } else {
-                box.classList.add('hidden');
+                setTextIfChanged(document.getElementById('contextPromptIcon'), icon);
+                setTextIfChanged(document.getElementById('contextPromptText'), text);
             }
         }
 
@@ -3376,7 +4103,98 @@
             pad.mesh = grp;
         }
 
+// Remote gamepad integration: local keyboard/touch state remains authoritative.
+        const remotePad = window.remotePad;
+        let inputResetVersion = 0;
+
+        function remoteSelectSlot(events, slot) {
+            let available=[],current=0,apply=null;
+            if(state.currentGame==='shooter'&&Array.isArray(modeData.weapons)){
+                available=modeData.weapons.map((_,i)=>i);current=modeData.weaponIndex||0;
+                apply=i=>{modeData.weaponIndex=i;updateHeldItem();setupShooterHotbar();};
+            }else if(state.currentGame==='mountain'){
+                available=[0,1];current=modeData.toolIndex||0;
+                apply=i=>{modeData.toolIndex=i;updateHeldItem();setupMountainHotbar();};
+            }else if(state.currentGame==='bloxcraft'&&Array.isArray(modeData.blockTypes)){
+                available=modeData.blockTypes.map((_,i)=>i);current=modeData.selectedBlockIdx||0;
+                apply=i=>{modeData.selectedBlockIdx=i;modeData.toolMode='place';updateHeldItem();setupBloxCraftHotbar();};
+            }else if(state.currentGame==='jupiter_surface'&&Array.isArray(modeData.unlocked)){
+                available=modeData.unlocked.slice().sort((a,b)=>a-b);current=modeData.energy||0;
+                apply=i=>{modeData.energy=i;updateHeldItem();setupPulseHotbar();};
+            }
+            if(!apply||!available.length)return;
+            let next=current;
+            if(events.slot&&slot>=1&&available.includes(slot-1))next=slot-1;
+            const delta=(events.rb?1:0)-(events.lb?1:0);
+            if(delta){
+                const index=available.indexOf(next);
+                next=available[(Math.max(0,index)+delta+available.length)%available.length];
+            }
+            if(next!==current||(events.slot&&slot-1===current&&state.currentGame==='bloxcraft'&&modeData.toolMode!=='place')){
+                sfx.click();apply(next);
+            }
+        }
+
+        function remoteFullscreen() {
+            // Fullscreen entry requires a local trusted user gesture on many browsers.
+            if(isDocumentFullscreen())exitFullscreenMode();
+            else if(navigator.userActivation&&navigator.userActivation.isActive)toggleFullscreenMode();
+            else showToast('⛶ Включи полный экран кнопкой на Host', 'border-cyan-400 text-cyan-100');
+        }
+
+        function remoteMove(right, forward) {
+            const frame=remotePad.frame;
+            return {
+                right:THREE.MathUtils.clamp(right+frame.lx,-1,1),
+                forward:THREE.MathUtils.clamp(forward+frame.ly,-1,1)
+            };
+        }
+
         function updatePhysics(dt, elapsedTime) {
+            const frame=remotePad.sample(),ev=frame.events;
+            if(ev.start){openLobby('games');return;}
+            if(ev.full)remoteFullscreen();
+            if(ev.sl)toggleShiftLock();
+            if(state.currentGame!=='jupiter_keys'){
+                camState.yaw-=frame.rx*2.8*dt*state.cameraSensitivity;
+                camState.pitch=THREE.MathUtils.clamp(camState.pitch+frame.ry*2.1*dt*state.cameraSensitivity,-.35,1.32);
+            }
+            if(ev.slot||ev.lb||ev.rb)remoteSelectSlot(ev,frame.slot);
+            if(ev.sc&&state.currentGame==='shooter')toggleSniperScope();
+            if(ev.ex){
+                if(state.currentGame==='jailbreak'&&modeData.inCar){
+                    modeData.inCar=null;player.pos.x+=2.6;player.pos.y=1.2;
+                    document.getElementById('btnMobileExitCar').classList.add('hidden');sfx.click();
+                }else{
+                    respawnPlayer(true);
+                    if(state.currentGame==='jupiter_keys'){modeData.shipX=0;modeData.shipY=0;}
+                }
+            }
+            const isFlight=state.currentGame==='jupiter_keys';
+            const craftMode=ev.mode&&state.currentGame==='bloxcraft';
+            if(craftMode){
+                modeData.toolMode=modeData.toolMode==='place'?'break':'place';
+                sfx.click();updateHeldItem();setupBloxCraftHotbar();
+            }
+            // Y and X share the current frame's context action, not a stale callback.
+            const jump=!!ev.j&&!isFlight;
+            const action=!!ev.a||!!(ev.mode&&!craftMode)||!!(ev.j&&isFlight);
+            const localHeld=input.actionHeld,localJump=input.jumpPressed,localAction=input.actionPressed;
+            const resetVersion=inputResetVersion;
+            input.jumpPressed=localJump||jump;
+            input.actionPressed=localAction||action;
+            input.actionHeld=localHeld||frame.ah;
+            try {updatePhysicsCore(dt,elapsedTime);}
+            finally{
+                if(resetVersion===inputResetVersion){
+                    input.actionHeld=localHeld;
+                    if(jump&&!localJump)input.jumpPressed=false;
+                    if(action&&!localAction)input.actionPressed=false;
+                }
+            }
+        }
+
+        function updatePhysicsCore(dt, elapsedTime) {
             setContextPrompt(false);
 
             for (let i = particles.length - 1; i >= 0; i--) {
@@ -3386,6 +4204,10 @@
                 pt.mesh.position.addScaledVector(pt.vel, dt);
                 if (pt.life <= 0) {
                     levelGroup.remove(pt.mesh);
+                    if (--pt.batch.remaining === 0) {
+                        pt.batch.geo.dispose();
+                        pt.batch.mat.dispose();
+                    }
                     particles.splice(i, 1);
                 }
             }
@@ -3403,6 +4225,8 @@
                     if (input.keys['KeyW'] || input.keys['ArrowUp']) my += 1;
                     if (input.keys['KeyS'] || input.keys['ArrowDown']) my -= 1;
                 }
+                const flightMove=remoteMove(mx,my);
+                mx=flightMove.right;my=flightMove.forward;
                 modeData.shipX = THREE.MathUtils.clamp(modeData.shipX + mx * 20 * dt, -14, 14);
                 modeData.shipY = THREE.MathUtils.clamp(modeData.shipY + my * 15 * dt, -6, 8);
 
@@ -3457,7 +4281,7 @@
                             hit = true;
                             sfx.funnyKeyHit();
                             spawnParticles(ek.mesh.position, ek.color, 14, 12);
-                            levelGroup.remove(ek.mesh);
+                            removeOwnedObject(ek.mesh);
                             modeData.enemyKeys.splice(j, 1);
 
                             modeData.keysDestroyed++;
@@ -3473,7 +4297,7 @@
                         }
                     }
                     if (hit || l.life <= 0) {
-                        levelGroup.remove(l.mesh);
+                        removeOwnedObject(l.mesh);
                         modeData.lasers.splice(i, 1);
                     }
                 }
@@ -3488,7 +4312,7 @@
                     if (ek.mesh.position.distanceTo(new THREE.Vector3(modeData.shipX, modeData.shipY, 0)) < 2.6) {
                         sfx.funnyKeyMiss();
                         spawnParticles(ek.mesh.position, 0xef4444, 16, 10);
-                        levelGroup.remove(ek.mesh);
+                        removeOwnedObject(ek.mesh);
                         modeData.enemyKeys.splice(j, 1);
                         player.hp -= 20;
                         modeData.combo = 0;
@@ -3500,7 +4324,7 @@
                             modeData.keysDestroyed = 0;
                         }
                     } else if (ek.mesh.position.z > 14) {
-                        levelGroup.remove(ek.mesh);
+                        removeOwnedObject(ek.mesh);
                         modeData.enemyKeys.splice(j, 1);
                     }
                 }
@@ -3556,7 +4380,8 @@
                 if (input.keys['KeyD'] || input.keys['ArrowRight']) moveRight += 1;
                 if (input.keys['KeyA'] || input.keys['ArrowLeft']) moveRight -= 1;
             }
-            const inputVec = new THREE.Vector2(moveRight, moveForward);
+            const combined=remoteMove(moveRight,moveForward);
+            const inputVec = new THREE.Vector2(combined.right, combined.forward);
             if (inputVec.length() > 1) inputVec.normalize();
 
             // Вождение спорткара в Джейлбрейке
@@ -3645,13 +4470,20 @@
             const gravity = state.currentGame === 'moon_parkour' ? -14.0 : -34.0;
             player.vel.y += gravity * dt;
 
-            player.pos.x += player.vel.x * dt;
-            resolveHorizontalCollisions();
-            player.pos.z += player.vel.z * dt;
-            resolveHorizontalCollisions();
-            player.pos.y += player.vel.y * dt;
-            player.isGrounded = false;
-            resolveVerticalCollisions();
+            if (state.currentGame === 'bloxcraft') {
+                moveVoxelAxis('x', player.vel.x * dt);
+                moveVoxelAxis('z', player.vel.z * dt);
+                player.isGrounded = false;
+                moveVoxelAxis('y', player.vel.y * dt);
+            } else {
+                player.pos.x += player.vel.x * dt;
+                resolveHorizontalCollisions();
+                player.pos.z += player.vel.z * dt;
+                resolveHorizontalCollisions();
+                player.pos.y += player.vel.y * dt;
+                player.isGrounded = false;
+                resolveVerticalCollisions();
+            }
 
             collectibles.forEach(c => {
                 if (c.collected) return;
@@ -3696,7 +4528,7 @@
                     const n = modeData.nuggets[i];
                     n.position.x += 4.2 * dt;
                     if (n.position.x >= 3.2) {
-                        levelGroup.remove(n);
+                        removeOwnedObject(n);
                         modeData.nuggets.splice(i, 1);
                     }
                 }
@@ -3884,7 +4716,7 @@
                         }
                     }
                     if (hit || b.life <= 0) {
-                        levelGroup.remove(b.mesh);
+                        removeOwnedObject(b.mesh);
                         modeData.bullets.splice(i, 1);
                     }
                 }
@@ -4017,6 +4849,8 @@
                 }
             }
 
+            if (EXPANSION_GAMES.has(state.currentGame)) tickExpansionWorld(dt, elapsedTime);
+
             if (input.actionPressed) {
                 input.actionPressed = false;
                 handlePrimaryAction();
@@ -4102,6 +4936,56 @@
             setTimeout(() => overlay.classList.remove('horror-flash'), 1200);
         }
 
+        // Voxel broad phase: reuse the existing world grid and query only the swept volume.
+        const voxelBounds = new THREE.Box3();
+        function voxelCandidates(box) {
+            const size = modeData.blockSize;
+            const candidates = [];
+            const lo = a => Math.ceil(box.min[a] / size - 0.5);
+            const hi = a => Math.floor(box.max[a] / size + 0.5);
+            for (let x = lo('x'); x <= hi('x'); x++) {
+                for (let y = lo('y'); y <= hi('y'); y++) {
+                    for (let z = lo('z'); z <= hi('z'); z++) {
+                        const p = modeData.blocks.get(`${x},${y},${z}`)?.pObj;
+                        if (p?.active) candidates.push(p);
+                    }
+                }
+            }
+            return candidates;
+        }
+
+        function moveVoxelAxis(axis, distance) {
+            if (!distance) return;
+            const pos = player.pos;
+            const epsilon = 0.000001;
+            const extents = { x: player.radius, y: 0, z: player.radius };
+            const maxExtents = { x: player.radius, y: player.height, z: player.radius };
+            voxelBounds.min.set(pos.x - extents.x, pos.y, pos.z - extents.z);
+            voxelBounds.max.set(pos.x + maxExtents.x, pos.y + maxExtents.y, pos.z + maxExtents.z);
+            voxelBounds.min[axis] += Math.min(0, distance);
+            voxelBounds.max[axis] += Math.max(0, distance);
+            let travel = distance;
+            let blocked = false;
+            const otherAxes = ['x', 'y', 'z'].filter(a => a !== axis);
+            for (const block of voxelCandidates(voxelBounds)) {
+                const box = block.box;
+                if (!otherAxes.every(a => pos[a] + maxExtents[a] > box.min[a] + epsilon &&
+                    pos[a] - extents[a] < box.max[a] - epsilon)) continue;
+                if (distance > 0) {
+                    const gap = box.min[axis] - (pos[axis] + maxExtents[axis]);
+                    if (gap >= -epsilon && gap <= travel) { travel = Math.max(0, gap); blocked = true; }
+                } else {
+                    const gap = box.max[axis] - (pos[axis] - extents[axis]);
+                    if (gap <= epsilon && gap >= travel) { travel = Math.min(0, gap); blocked = true; }
+                }
+            }
+            pos[axis] += travel;
+            if (blocked) {
+                player.vel[axis] = 0;
+                if (axis === 'y' && distance < 0) player.isGrounded = true;
+            }
+        }
+
         function resolveHorizontalCollisions() {
             const pBox = new THREE.Box3(
                 new THREE.Vector3(player.pos.x - player.radius, player.pos.y + 0.25, player.pos.z - player.radius),
@@ -4119,6 +5003,8 @@
                     else if (minO === oX2) player.pos.x += oX2;
                     else if (minO === oZ1) player.pos.z -= oZ1;
                     else if (minO === oZ2) player.pos.z += oZ2;
+                    pBox.min.set(player.pos.x - player.radius, player.pos.y + 0.25, player.pos.z - player.radius);
+                    pBox.max.set(player.pos.x + player.radius, player.pos.y + player.height - 0.1, player.pos.z + player.radius);
                 }
             }
         }
@@ -4204,6 +5090,20 @@
                 target.y + vertDist,
                 target.z + Math.cos(camState.yaw) * horizDist
             );
+            if(state.currentGame==='lantern_archive'){
+                const offset=camera.position.clone().sub(target),distance=offset.length();
+                if(distance>0){
+                    const ray=new THREE.Ray(target,offset.normalize());
+                    let allowed=distance;
+                    for(const p of platforms){
+                        if(!p.active)continue;
+                        const at=ray.intersectBox(p.box,new THREE.Vector3());
+                        if(at){const d=at.distanceTo(target);if(d<allowed)allowed=Math.max(.65,d-.25);}
+                    }
+                    camera.position.copy(target).addScaledVector(offset,allowed);
+                    if(playerRig)playerRig.root.visible=allowed>1.35;
+                }
+            }
             camera.lookAt(target);
         }
 
@@ -4214,8 +5114,456 @@
             return a + diff * t;
         }
 
+        // ========================================================================
+        // BLOXVERSE EXPANSION — five original 3D worlds
+        // ========================================================================
+        const EXPANSION_GAMES = new Set(['jupiter_surface','lantern_archive','sky_courier','crystal_cave','robot_garden']);
+        const pulseTypes = [
+            {name:'Искра', color:0x22d3ee, strength:1},
+            {name:'Комета', color:0xfacc15, strength:2},
+            {name:'Аврора', color:0xc084fc, strength:3}
+        ];
+
+        function exBox(parent,x,y,z,w,h,d,color,glow=0) {
+            const mesh = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshStandardMaterial({
+                color, emissive:glow || 0x000000, emissiveIntensity:glow?0.6:0, roughness:0.65
+            }));
+            mesh.position.set(x,y,z); mesh.castShadow=true; mesh.receiveShadow=true;
+            parent.add(mesh); return mesh;
+        }
+        function exOrb(parent,x,y,z,r,color,glow=true) {
+            const mesh = new THREE.Mesh(new THREE.SphereGeometry(r,12,8),new THREE.MeshStandardMaterial({
+                color, emissive:glow?color:0x000000, emissiveIntensity:glow?0.65:0, roughness:0.45
+            }));
+            mesh.position.set(x,y,z); parent.add(mesh); return mesh;
+        }
+        function exRing(parent,x,y,z,r,color) {
+            const mesh = new THREE.Mesh(new THREE.TorusGeometry(r,0.13,8,24),
+                new THREE.MeshBasicMaterial({color}));
+            mesh.rotation.x=Math.PI/2; mesh.position.set(x,y,z); parent.add(mesh); return mesh;
+        }
+        function exLabel(parent,text,x,y,z,color='#ffffff',width=4) {
+            const c=document.createElement('canvas'); c.width=512;c.height=128;
+            const ctx=c.getContext('2d');ctx.fillStyle='#0f172a';ctx.fillRect(0,0,512,128);
+            ctx.strokeStyle=color;ctx.lineWidth=8;ctx.strokeRect(4,4,504,120);
+            ctx.fillStyle=color;ctx.font='bold 58px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+            ctx.fillText(text,256,64,480);
+            const tex=new THREE.CanvasTexture(c);
+            const s=new THREE.Sprite(new THREE.SpriteMaterial({map:tex}));
+            s.position.set(x,y,z);s.scale.set(width,width/4,1);parent.add(s);return s;
+        }
+        function exReward(amount,text) {
+            state.coins+=amount;saveProgress();sfx.coin();showToast(text+' +'+amount+' BloxCoins!','border-amber-400 text-amber-200');
+        }
+        function exNear(pos,r=3.2) {return player.pos.distanceTo(pos)<r;}
+        function exNearest(list,getPos,r=3.8) {
+            let result=null,best=r;
+            for (const item of list) {const dist=player.pos.distanceTo(getPos(item));if(dist<best){best=dist;result=item;}}
+            return result;
+        }
+        function exBackdrop(bg,fog=0.008) {scene.background=new THREE.Color(bg);scene.fog=new THREE.FogExp2(bg,fog);}
+        function exClearRoom() {
+            disposeObject3D(levelGroup);levelGroup.clear();
+            platforms=[];spinners=[];collectibles=[];particles=[];
+            currentContextAction=null;setContextPrompt(false);
+        }
+        function exMarker(x,y,z,color,label) {
+            const group=new THREE.Group();group.position.set(x,y,z);levelGroup.add(group);
+            exRing(group,0,0.14,0,1.5,color);
+            const orb=exOrb(group,0,1.1,0,0.45,color);
+            exLabel(group,label,0,2.2,0,'#ffffff',3.4);
+            return {group,orb,pos:new THREE.Vector3(x,y,z)};
+        }
+
+        // === Jupiter: fantasy surface station, cartoon keys and supply structures ===
+        function buildJupiterSurface() {
+            exBackdrop(0x6b362b,0.0075);
+            modeData={ammo:32,energy:0,unlocked:[0],defeated:0,wave:1,spawnTimer:0.35,
+                cooldown:0,damageTimer:0,keys:[],chests:[],pulses:[],won:false};
+            addPlatform(0,-1,-10,100,2,100,'#d97745');
+            // Color bands, rocky spires and orbital research shelters.
+            for(let i=0;i<8;i++) exBox(levelGroup,0,0.025,35-i*13,94,0.05,2.2,i%2?0xfca86b:0xb45336);
+            const moon=exOrb(levelGroup,-62,42,-105,18,0xfed7aa,false);
+            exRing(levelGroup,-62,42,-105,25,0xfcd34d).rotation.x=0.7;
+            for(let i=0;i<20;i++){
+                const a=i*Math.PI*2/20;
+                const rock=exOrb(levelGroup,Math.cos(a)*46,1.4,Math.sin(a)*46-10,2.2+(i%3),0x924932,false);
+                rock.scale.set(1.4,0.8+(i%4)*0.25,1);
+            }
+            const sites=[[-29,13],[24,13],[-31,-22],[27,-24],[0,-38],[0,21]];
+            sites.forEach(([x,z],i)=>{
+                addPlatform(x,-0.38,z,10,0.76,9,'#475569');
+                // Open shelter, reachable from the front.
+                [-4,4].forEach(dx=>exBox(levelGroup,x+dx,2.5,z-2,0.65,5,0.65,0x94a3b8));
+                exBox(levelGroup,x,5.2,z-2,9,0.5,5,0x334155);
+                exBox(levelGroup,x,5.55,z-2,7.8,0.2,0.4,0x38bdf8,0x38bdf8);
+                exLabel(levelGroup,'КОНТЕЙНЕР '+(i+1),x,4.3,z+2,'#fef3c7',5);
+                const chest=new THREE.Group();chest.position.set(x,0,z);levelGroup.add(chest);
+                exBox(chest,0,0.65,0,2.1,1.3,1.5,0x713f12);
+                const lid=exBox(chest,0,1.4,0,2.25,0.35,1.7,0xeab308);
+                exBox(chest,0,0.95,0.82,0.36,0.55,0.18,0xfef3c7,0xf59e0b);
+                modeData.chests.push({group:chest,lid,pos:chest.position,opened:false,type:i%3,i});
+            });
+            modeData.core=exMarker(0,0,-50,0x67e8f9,'ЯДРО');
+            modeData.refill=exMarker(0,0,5,0x22d3ee,'ЗАРЯДЫ');
+            player.spawnPoint.set(0,1,10);
+            updateHeldItem();setupPulseHotbar();
+            showToast('🔑 Ключи атакуют станцию! Открывай контейнеры [E], собирай заряды и улучшай импульс.');
+        }
+        function setupPulseHotbar() {
+            const hb=document.getElementById('hotbarContainer');hb.classList.remove('hidden');hb.innerHTML='';
+            pulseTypes.forEach((p,i)=>{
+                const btn=document.createElement('button');
+                btn.className='px-3 py-2 rounded-xl text-xs font-black shrink-0 '+(modeData.energy===i?'bg-cyan-400 text-slate-950':'bg-slate-800 text-white');
+                btn.textContent=(modeData.unlocked.includes(i)?'⚡ ':'🔒 ')+p.name;
+                btn.disabled=!modeData.unlocked.includes(i);
+                btn.onclick=()=>{modeData.energy=i;updateHeldItem();setupPulseHotbar();};
+                hb.appendChild(btn);
+            });
+        }
+        function keyCreature(x,z,variant) {
+            const grp=new THREE.Group();grp.position.set(x,0,z);levelGroup.add(grp);
+            const colors=[0xfbbf24,0x38bdf8,0xf472b6],color=colors[variant%3];
+            // A chunky key with its own expressive face and bouncing feet.
+            const bow=new THREE.Mesh(new THREE.TorusGeometry(.78,.23,10,24),
+                new THREE.MeshStandardMaterial({color,metalness:.45,roughness:.34}));
+            bow.position.y=2.15;grp.add(bow);
+            exBox(grp,0,1.0,0,.42,1.45,.38,color);
+            exBox(grp,.45,.38,0,.9,.3,.4,color);
+            exBox(grp,.6,.68,0,.52,.28,.4,color);
+            exOrb(grp,-.25,2.25,.55,.23,0xffffff,false);exOrb(grp,.25,2.25,.55,.23,0xffffff,false);
+            exOrb(grp,-.25,2.25,.75,.10,0x111827,false);exOrb(grp,.25,2.25,.75,.10,0x111827,false);
+            exBox(grp,0,1.88,.57,.40,.12,.06,0x312e81);
+            exBox(grp,-.3,.14,0,.45,.3,.58,color);exBox(grp,.3,.14,0,.45,.3,.58,color);
+            return {grp,hp:variant===2?3:2,color,speed:3.5+variant*.55,phase:Math.random()*6};
+        }
+        function openJupiterChest(chest) {
+            if(chest.opened)return;chest.opened=true;chest.lid.rotation.x=-.8;chest.lid.position.z=-.45;
+            if(chest.type===0) exReward(24,'📦 Контейнер монет:');
+            else if(chest.type===1){modeData.ammo+=26;sfx.coin();showToast('📦 +26 зарядов энергии');}
+            else{
+                const next=[1,2].find(i=>!modeData.unlocked.includes(i));
+                if(next!==undefined){modeData.unlocked.push(next);modeData.energy=next;modeData.ammo+=12;updateHeldItem();setupPulseHotbar();showToast('⚡ Новый импульс: '+pulseTypes[next].name);}
+                else {modeData.ammo+=20;exReward(15,'📦 Запас энергии и монеты:');}
+            }
+        }
+        function launchJupiterPulse() {
+            if(modeData.cooldown>0 || modeData.won)return;
+            if(modeData.ammo<=0){showToast('⚡ Нет зарядов! Вернись к станции.');modeData.cooldown=.6;return;}
+            modeData.ammo--;modeData.cooldown=.42;
+            const origin=player.pos.clone().add(new THREE.Vector3(0,1.55,0));
+            const target=exNearest(modeData.keys,k=>k.grp.position,23);
+            const targetPos=target?target.grp.position.clone().add(new THREE.Vector3(0,1.45,0)):
+                origin.clone().add(new THREE.Vector3(-Math.sin(camState.yaw),0,-Math.cos(camState.yaw)).multiplyScalar(18));
+            const p=pulseTypes[modeData.energy];
+            const mesh=exOrb(levelGroup,origin.x,origin.y,origin.z,.32,p.color);
+            modeData.pulses.push({mesh,dir:targetPos.sub(origin).normalize(),life:1.15,power:p.strength});sfx.laser();
+        }
+        function tickJupiterSurface(dt,t) {
+            const m=modeData;
+            m.cooldown=Math.max(0,m.cooldown-dt);m.damageTimer=Math.max(0,m.damageTimer-dt);
+            if(!m.won){
+                m.spawnTimer-=dt;
+                if(m.spawnTimer<=0&&m.keys.length<12){
+                    m.spawnTimer=Math.max(.8,2.1-m.wave*.15);
+                    const a=Math.random()*Math.PI*2;
+                    const x=THREE.MathUtils.clamp(player.pos.x+Math.cos(a)*24,-46,46);
+                    const z=THREE.MathUtils.clamp(player.pos.z+Math.sin(a)*24,-56,35);
+                    m.keys.push(keyCreature(x,z,Math.floor(Math.random()*Math.min(3,m.wave+1))));
+                }
+                for(const k of m.keys){
+                    const d=player.pos.clone().sub(k.grp.position);d.y=0;const dist=d.length();
+                    k.grp.position.y=.12+Math.sin(t*7+k.phase)*.12;
+                    if(dist>1.5){d.normalize();k.grp.position.addScaledVector(d,k.speed*dt);k.grp.rotation.y=Math.atan2(d.x,d.z);}
+                    if(dist<2.1&&player.pos.y<2.6&&m.damageTimer<=0){
+                        m.damageTimer=1;player.hp=Math.max(0,player.hp-12);sfx.funnyKeyMiss();
+                        if(player.hp<=0){respawnPlayer(false);m.ammo=Math.max(12,m.ammo);showToast('Вернулся на станцию. Заряды пополнены.');break;}
+                    }
+                }
+            }
+            for(let i=m.pulses.length-1;i>=0;i--){
+                const p=m.pulses[i];p.life-=dt;let hit=false;
+                const start=p.mesh.position.clone();p.mesh.position.addScaledVector(p.dir,25*dt);
+                const delta=p.mesh.position.clone().sub(start);
+                for(let j=m.keys.length-1;j>=0;j--){
+                    const k=m.keys[j],center=k.grp.position.clone().add(new THREE.Vector3(0,1.45,0));
+                    const a=THREE.MathUtils.clamp(center.clone().sub(start).dot(delta)/Math.max(delta.lengthSq(),1e-6),0,1);
+                    if(center.distanceTo(start.clone().addScaledVector(delta,a))<1.1){
+                        hit=true;k.hp-=p.power;sfx.funnyKeyHit();
+                        if(k.hp<=0){spawnParticles(k.grp.position.clone().add(new THREE.Vector3(0,1,0)),k.color,9,5);
+                            removeOwnedObject(k.grp);m.keys.splice(j,1);m.defeated++;exReward(2,'🔑 Ключ обезврежен:');
+                            m.wave=1+Math.floor(m.defeated/6);}
+                        break;
+                    }
+                }
+                if(hit||p.life<=0){removeOwnedObject(p.mesh);m.pulses.splice(i,1);}
+            }
+            const chest=exNearest(m.chests.filter(c=>!c.opened),c=>c.pos,3.7);
+            if(chest)setContextPrompt(true,'📦','Открыть контейнер [E]',()=>openJupiterChest(chest));
+            else if(exNear(m.refill.pos,3.5))setContextPrompt(true,'⚡','Пополнить заряды [E]',()=>{m.ammo=Math.max(m.ammo,32);sfx.coin();showToast('Заряды пополнены до 32');});
+            else if(!m.won&&m.defeated>=20&&exNear(m.core.pos,4))setContextPrompt(true,'🏆','Активировать ядро [E]',()=>{
+                if(m.won)return;m.won=true;m.keys.forEach(k=>removeOwnedObject(k.grp));m.keys=[];exReward(100,'🪐 Станция спасена!');
+            });
+        }
+
+        // === The Lantern Archive: original 100-gate mysterious hall adventure ===
+        function buildLanternArchive() {
+            modeData={room:1,checkpoint:1,completed:false,damageTimer:0};
+            camState.distance=6.4;
+            buildArchiveRoom(1,true);
+            updateHeldItem();
+            showToast('🕯️ Архив из 100 комнат. Найди печати, слушай подсказки светлячков и открывай двери [E].');
+        }
+        function buildArchiveRoom(number,resetHP=false) {
+            const m=modeData;exClearRoom();
+            m.room=number;m.age=0;m.damageTimer=1;m.doneSeal=number%4!==0&&number%10!==0;m.creatures=[];
+            const palette=[0x172554,0x292239,0x163d42,0x332637,0x27334b];
+            const color=palette[Math.floor((number-1)/5)%palette.length];
+            exBackdrop(color,.035);
+            scene.getObjectByName('hemiLight').intensity=.46;dirLight.intensity=.55;
+            addPlatform(0,-.5,-9,23,1,34,'#334155');
+            addPlatform(-11.6,2.8,-9,1,5.6,34,'#1e293b');
+            addPlatform(11.6,2.8,-9,1,5.6,34,'#1e293b');
+            addPlatform(0,2.8,-25.7,23,5.6,1,'#1e293b');
+            addPlatform(0,2.5,8.5,23,5,1,'#1e293b');
+            // Door is a marked portal, opened only by interaction.
+            const door=new THREE.Group();door.position.set(0,0,-24);levelGroup.add(door);
+            exBox(door,0,2.15,0,4.4,4.3,.5,0x40536e);
+            exBox(door,-2.55,2.25,0,.55,4.5,.7,0x94a3b8);
+            exBox(door,2.55,2.25,0,.55,4.5,.7,0x94a3b8);
+            exBox(door,0,4.45,0,5.5,.45,.7,0x94a3b8);
+            exOrb(door,1.5,1.8,.4,.2,0xfacc15);exLabel(door,String(number).padStart(3,'0'),0,5.25,.45,'#fef3c7',3.4);
+            m.doorPos=new THREE.Vector3(0,0,-23);
+            // Five distinct room families; palette and furnishings vary by number.
+            const family=(number-1)%5;
+            const roomNames=['ЧИТАЛЬНЯ','МАСТЕРСКАЯ','ОРАНЖЕРЕЯ','ОБСЕРВАТОРИЯ','ХРАНИЛИЩЕ'];
+            exLabel(levelGroup,roomNames[family],0,4.7,-13,'#dbeafe',5.5);
+            for(let i=0;i<5;i++){
+                const side=(i+number)%2?1:-1,z=3-i*5.8;
+                const x=side*(8.3+((number+i)%3)*.45);
+                if(family===0){
+                    addPlatform(x,.65,z,2.8,1.3,2.3,'#64748b');
+                    for(let k=0;k<3;k++){
+                        exBox(levelGroup,x,1.55+k*.67,z-.4,1.9,.18,1.6,0x8b735e);
+                        for(let book=0;book<3;book++)exBox(levelGroup,x-.6+book*.5,1.82+k*.67,z-.35,.24,.4,.7,[0x9a3412,0x1d4ed8,0x166534][(book+i+number)%3]);
+                    }
+                }else if(family===1){
+                    addPlatform(x,.5,z,3,1,2,'#475569');
+                    exBox(levelGroup,x,1.16,z,3.3,.25,2.3,0x92400e);
+                    exOrb(levelGroup,x,1.6,z,.42,0xf59e0b);
+                    exBox(levelGroup,x+.6,1.38,z-.55,.75,.25,.65,0x94a3b8);
+                }else if(family===2){
+                    addPlatform(x,.4,z,2.6,.8,2.6,'#36534b');
+                    exBox(levelGroup,x,1.3,z,.32,1.1,.32,0x854d0e);
+                    exOrb(levelGroup,x,2.05,z,.8,0x166534,false);
+                    exOrb(levelGroup,x+.48,2.2,z+.3,.23,0x86efac);
+                }else if(family===3){
+                    addPlatform(x,.4,z,2.5,.8,2.5,'#475569');
+                    const planet=exOrb(levelGroup,x,2.05,z,.68,[0x60a5fa,0xfb923c,0xc084fc][(number+i)%3],false);
+                    exRing(levelGroup,x,2.05,z,1.05,0x94a3b8).rotation.x=.4+(i%2);
+                    planet.scale.set(1,1,.9);
+                }else{
+                    addPlatform(x,.5,z,2.6,1,2.6,'#64748b');
+                    exBox(levelGroup,x,1.5,z,2.1,.9,2.1,0x6b4e3d);
+                    exBox(levelGroup,x,.98,z+.9,.22,.22,.2,0xfbbf24);
+                }
+                exOrb(levelGroup,side*9.7,3.8,z,.34,0xfbbf24);
+                exBox(levelGroup,side*9.7,4.1,z,.18,.35,.18,0x94a3b8);
+                exBox(levelGroup,0,.025,z,3.5,.05,4.2,color);
+            }
+            m.sealPos=new THREE.Vector3(number%2?7:-7,0,-12);
+            if(!m.doneSeal)m.seal=exMarker(m.sealPos.x,0,m.sealPos.z,0xfacc15,'ПЕЧАТЬ');else m.seal=null;
+            m.lantern=exMarker(number%2?-6:6,0,-3,0x86efac,'СВЕТЛЯЧКИ');
+            m.healed=false;m.lanternLights=[];
+            for(let i=0;i<5;i++)m.lanternLights.push(exOrb(m.lantern.group,Math.cos(i*1.26)*.9,1.7,Math.sin(i*1.26)*.9,.13,0xb9ffbe));
+            if(number%3===0 || number%10===0){
+                // Original non-graphic shadow creatures, each with a different movement rhythm.
+                const type=number%10===0?2:number%2;
+                const grp=new THREE.Group();grp.position.set(number%2?-4:4,0,-18);levelGroup.add(grp);
+                const co=[0x4f46e5,0x7c3aed,0xeb7f31][type];
+                exOrb(grp,0,1.25,0,.95,co,false).scale.set(.9,1.35,.8);
+                exOrb(grp,-.32,1.65,.7,.16,0xfef3c7);exOrb(grp,.32,1.65,.7,.16,0xfef3c7);
+                exRing(grp,0,0.1,0,1.2,co);exLabel(grp,['ШОРОХ','МАЯТНИК','ХРАНИТЕЛЬ'][type],0,3.15,0,'#dbeafe',3.7);
+                m.creatures.push({grp,type,base:grp.position.clone(),phase:number*.7});
+            }
+            player.spawnPoint.set(0,1,4);player.pos.copy(player.spawnPoint);player.vel.set(0,0,0);player.isGrounded=false;
+            if(resetHP)player.hp=player.maxHp;
+            player.yaw=Math.PI;camState.yaw=0;camState.pitch=.28;
+            playerFlashlight.intensity=1.15;
+        }
+        function tickLanternArchive(dt,t) {
+            const m=modeData;
+            m.age+=dt;m.damageTimer=Math.max(0,m.damageTimer-dt);
+            playerFlashlight.position.copy(player.pos).add(new THREE.Vector3(0,2.15,0));
+            playerFlashlight.target.position.copy(playerFlashlight.position).add(new THREE.Vector3(-Math.sin(camState.yaw)*12,-.6,-Math.cos(camState.yaw)*12));
+            m.lanternLights.forEach((l,i)=>{l.position.x=Math.cos(t*1.8+i*1.26)*1.1;l.position.z=Math.sin(t*1.8+i*1.26)*1.1;l.position.y=1.65+Math.sin(t*3+i)*.35;});
+            if(m.completed)return;
+            for(const c of m.creatures){
+                const v=player.pos.clone().sub(c.grp.position);v.y=0;const dist=v.length();
+                if(c.type===1){c.grp.position.x=Math.sin(t*.75+c.phase)*6.7;c.grp.position.z=-15+Math.cos(t*.6)*3;}
+                else if(dist>1.1&&m.age>1){v.normalize();c.grp.position.addScaledVector(v,(c.type===2?3.5:2.35)*dt);c.grp.rotation.y=Math.atan2(v.x,v.z);}
+                c.grp.position.y=.12+Math.sin(t*3+c.phase)*.12;
+                if(player.pos.distanceTo(c.grp.position)<2.2&&m.damageTimer<=0){
+                    player.hp=Math.max(0,player.hp-20);m.damageTimer=1.4;sfx.fall();
+                    if(player.hp<=0){const cp=m.checkpoint;buildArchiveRoom(cp,true);showToast('Возвращение к контрольной комнате '+cp);return;}
+                }
+            }
+            if(!m.doneSeal && exNear(m.sealPos,3)){
+                setContextPrompt(true,'✨','Активировать печать [E]',()=>{if(m.doneSeal)return;m.doneSeal=true;removeOwnedObject(m.seal.group);m.seal=null;sfx.checkpoint();showToast('Печать снята, дверь открывается!');});
+            }else if(exNear(m.lantern.pos,3.1)){
+                setContextPrompt(true,'🪲',m.healed?'Подсказка светлячков [E]':'Светлячки: +20 HP [E]',()=>{
+                    if(!m.healed){player.hp=Math.min(100,player.hp+20);m.healed=true;sfx.coin();}
+                    showToast(m.doneSeal?'Светлячки: ищи дверь с номером впереди.':'Светлячки: печать сияет сбоку, найди её!');
+                });
+            }else if(exNear(m.doorPos,4.2)){
+                setContextPrompt(true,'🚪',!m.doneSeal?'Нужна светящаяся печать':('Открыть дверь '+m.room+' / 100 [E]'),!m.doneSeal?null:()=>{
+                    if(m.completed)return;if(m.room===100){m.completed=true;exReward(200,'🏆 Все 100 дверей пройдены!');return;}
+                    if(m.room%10===0){m.checkpoint=m.room+1;exReward(10,'🕯️ Контрольная точка:');}
+                    buildArchiveRoom(m.room+1,false);sfx.click();
+                });
+            }
+        }
+
+        // === Sky Courier: seven floating landing pads, jumping and deliveries ===
+        function buildSkyCourier() {
+            exBackdrop(0x71c5ff,.006);
+            modeData={next:0,delivered:0,pads:[],won:false};
+            const colors=['#4ade80','#38bdf8','#a78bfa','#fbbf24','#fb7185','#2dd4bf','#60a5fa'];
+            const locations=[[0,0,0],[1,0.6,-13],[-1,1.0,-26],[2,1.3,-39],[-1,1.8,-52],[1,2.3,-65],[0,2.7,-78]];
+            locations.forEach(([x,y,z],i)=>{
+                addPlatform(x,y-.7,z,11,1.4,10,colors[i]);
+                exBox(levelGroup,x,y-1.6,z,7.5,1.2,7.4,0x64748b);
+                exBox(levelGroup,x,y-2.8,z,4.5,1.2,4.4,0x475569);
+                const marker=exMarker(x,y,z,i===0?0xfbbf24:0x22d3ee,i===0?'ПОЧТА':'ОСТРОВ '+i);
+                modeData.pads.push(marker);
+                if(i>0) {
+                    const prev=locations[i-1];
+                    addPlatform((x+prev[0])/2,(y+prev[1])/2-.65,(z+prev[2])/2,3.0,1.2,2.0,'#dbeafe');
+                    addCoin(x+3,y+1.0,z,true);
+                }
+            });
+            for(let i=0;i<18;i++){
+                const cloud=exOrb(levelGroup,(i%2?1:-1)*(20+(i%4)*5),-5+(i%3),12-i*6,3.4,0xffffff,false);cloud.scale.set(1.8,.42,1);
+            }
+            player.spawnPoint.set(0,1,3);
+            showToast('📦 Забери почту на старте и доставь её на шесть островов! Прыгай и нажимай [E].');
+        }
+        function tickSkyCourier(dt,t) {
+            const m=modeData;if(m.won)return;
+            const expected=m.next,pad=m.pads[expected];
+            pad.orb.position.y=1.1+Math.sin(t*4)*.18;
+            if(exNear(pad.pos,3.25))setContextPrompt(true,'📦',m.next===0?'Взять посылки [E]':'Доставить посылку '+m.next+'/6 [E]',()=>{
+                if(m.won||m.next!==expected)return;
+                if(m.next===0){m.next=1;showToast('Посылки взяты! Следующий — остров 1.');sfx.click();return;}
+                m.delivered=m.next;
+                player.spawnPoint.copy(pad.pos).add(new THREE.Vector3(0,1,0));pad.orb.material.color.setHex(0x22c55e);
+                exReward(8,'📦 Доставка выполнена:');
+                if(m.next===6){m.won=true;exReward(50,'🏆 Все доставки выполнены!');}else m.next++;
+            });
+        }
+
+        // === Crystal Cavern: collect six crystal types and unlock the gate ===
+        function buildCrystalCave() {
+            exBackdrop(0x121b35,.015);
+            modeData={crystals:[],found:0,won:false};
+            addPlatform(0,-.6,-9,56,1.2,60,'#334155');
+            addPlatform(-28,2.6,-9,1.2,5.2,60,'#475569');addPlatform(28,2.6,-9,1.2,5.2,60,'#475569');
+            const colors=[0x22d3ee,0xc084fc,0x34d399,0xfbbf24,0xf472b6,0x60a5fa];
+            const pts=[[-16,0,8],[13,1,-1],[-17,1.6,-10],[14,0,-23],[-5,1.3,-30],[2,0,8]];
+            pts.forEach(([x,y,z],i)=>{
+                if(y>0)addPlatform(x,y/2,z,5,y,5,'#64748b');
+                const grp=new THREE.Group();grp.position.set(x,y,z);levelGroup.add(grp);
+                const crystal=new THREE.Mesh(new THREE.OctahedronGeometry(.95),new THREE.MeshStandardMaterial({color:colors[i],emissive:colors[i],emissiveIntensity:.5,roughness:.2,metalness:.3}));
+                crystal.position.y=1.15;crystal.scale.set(.8,1.5,.8);grp.add(crystal);exRing(grp,0,.04,0,1.2,colors[i]);
+                exLabel(grp,'КРИСТАЛЛ '+(i+1),0,2.8,0,'#dbeafe',3.4);
+                modeData.crystals.push({grp,crystal,pos:grp.position,col:colors[i],found:false});
+            });
+            for(let i=0;i<12;i++){
+                const x=(i%2?1:-1)*(23+(i%3)),z=15-i*4.5;
+                const rock=exOrb(levelGroup,x,1.5,z,2.5,0x1e3a5f,false);rock.scale.set(.8,1.25,1.5);
+                exOrb(levelGroup,x,3.5,z,.35,colors[i%6]);
+            }
+            modeData.gate=exMarker(0,0,-34,0xfbbf24,'ВЫХОД');
+            exBox(levelGroup,-3,2.1,-36,1,4.2,1,0x475569);exBox(levelGroup,3,2.1,-36,1,4.2,1,0x475569);
+            exBox(levelGroup,0,4.4,-36,7,.5,1,0xc084fc,0xc084fc);
+            player.spawnPoint.set(0,1,15);
+            showToast('💎 Найди шесть кристаллов разных цветов, забери [E] и активируй выход.');
+        }
+        function tickCrystalCave(dt,t){
+            const m=modeData;if(m.won)return;
+            m.crystals.filter(c=>!c.found).forEach((c,i)=>{c.crystal.rotation.y+=dt*1.5;c.crystal.position.y=1.15+Math.sin(t*2+i)*.18;});
+            const c=exNearest(m.crystals.filter(c=>!c.found),a=>a.pos,3.35);
+            if(c)setContextPrompt(true,'💎','Забрать кристалл [E]',()=>{
+                if(c.found)return;c.found=true;m.found++;spawnParticles(c.pos,c.col,12,6);removeOwnedObject(c.grp);exReward(7,'Кристалл '+m.found+'/6:');
+            });
+            else if(exNear(m.gate.pos,4))setContextPrompt(true,'🚪',m.found===6?'Включить выход [E]':'Нужно кристаллов: '+(6-m.found),m.found===6?()=>{if(m.won)return;m.won=true;exReward(55,'🏆 Кристальная пещера пройдена!');}:null);
+        }
+
+        // === Robot Garden: carry cells to six sleeping garden robots ===
+        function buildRobotGarden(){
+            exBackdrop(0x72d9b1,.009);
+            modeData={robots:[],carrying:false,repaired:0,won:false};
+            addPlatform(0,-.6,-8,52,1.2,56,'#4ade80');
+            addPlatform(0,-.07,-8,7,.14,49,'#cbd5e1');
+            modeData.cellStation=exMarker(0,0,12,0x22d3ee,'БАТАРЕИ');
+            exBox(levelGroup,0,.65,15,3,1.3,2,0x475569);
+            const pts=[[-13,0,6],[13,0,6],[-13,.8,-11],[13,.8,-11],[-13,0,-25],[13,0,-25]];
+            pts.forEach(([x,y,z],i)=>{
+                addPlatform(x,y/2-.05,z,6,Math.max(.1,y+.1),5,'#86efac');
+                const group=new THREE.Group();group.position.set(x,y,z);levelGroup.add(group);
+                exBox(group,0,1.25,0,1.5,1.6,1.1,0x64748b);
+                exBox(group,0,2.55,0,1.8,1.1,1.2,0x94a3b8);
+                const eye1=exOrb(group,-.4,2.65,.67,.16,0x334155,false);
+                const eye2=exOrb(group,.4,2.65,.67,.16,0x334155,false);
+                exBox(group,-1.05,1.2,0,.4,1.2,.5,0x94a3b8);exBox(group,1.05,1.2,0,.4,1.2,.5,0x94a3b8);
+                exBox(group,-.45,.26,0,.6,.5,.8,0x475569);exBox(group,.45,.26,0,.6,.5,.8,0x475569);
+                exRing(group,0,.05,0,2,0xfacc15);exLabel(group,'РОБОТ '+(i+1),0,3.6,0,'#e0f2fe',3.3);
+                modeData.robots.push({group,pos:group.position,eyes:[eye1,eye2],fixed:false});
+            });
+            for(let i=0;i<10;i++){
+                const x=(i%2?1:-1)*22,z=15-i*5;
+                exBox(levelGroup,x,1,z,.6,2,.6,0x854d0e);
+                exOrb(levelGroup,x,2.7,z,1.5,0x15803d,false);
+                exOrb(levelGroup,x+.7,2.6,z+.3,.25,0xfbbf24,false);
+            }
+            player.spawnPoint.set(0,1,17);showToast('🤖 Возьми батарею [E], оживи робота, вернись за следующей. Восстанови сад!');
+        }
+        function updateGardenHeld(){
+            if(modeData.carrying){
+                const item=new THREE.Group();exBox(item,0,.08,.35,.42,.48,.58,0x22d3ee,0x22d3ee);exBox(item,0,.36,.35,.22,.1,.2,0xfacc15);setHeldItem(item);
+            }else setHeldItem(null);
+        }
+        function tickRobotGarden(dt,t){
+            const m=modeData;if(m.won)return;
+            for(const r of m.robots)if(r.fixed)r.group.rotation.y=Math.sin(t*1.1)*.27;
+            if(exNear(m.cellStation.pos,3.6)&&!m.carrying)setContextPrompt(true,'🔋','Взять батарею [E]',()=>{m.carrying=true;updateGardenHeld();sfx.click();showToast('Батарея взята! Ищи спящего робота.');});
+            else{
+                const r=exNearest(m.robots.filter(r=>!r.fixed),r=>r.pos,3.2);
+                if(r)setContextPrompt(true,'🤖',m.carrying?'Вставить батарею [E]':'Нужна батарея со станции',m.carrying?()=>{
+                    if(r.fixed||!m.carrying)return;r.fixed=true;m.carrying=false;m.repaired++;
+                    r.eyes.forEach(eye=>{eye.material.color.setHex(0x22c55e);eye.material.emissive.setHex(0x22c55e);eye.material.emissiveIntensity=.9;});
+                    spawnParticles(r.pos.clone().add(new THREE.Vector3(0,1,0)),0x34d399,14,5);updateGardenHeld();exReward(10,'Робот '+m.repaired+'/6 ожил:');
+                    if(m.repaired===6){m.won=true;exReward(60,'🏆 Сад полностью восстановлен!');}
+                }:null);
+            }
+        }
+        function buildExpansionWorld(id){
+            if(id==='jupiter_surface')buildJupiterSurface();
+            else if(id==='lantern_archive')buildLanternArchive();
+            else if(id==='sky_courier')buildSkyCourier();
+            else if(id==='crystal_cave')buildCrystalCave();
+            else if(id==='robot_garden')buildRobotGarden();
+        }
+        function tickExpansionWorld(dt,t){
+            if(state.currentGame==='jupiter_surface')tickJupiterSurface(dt,t);
+            else if(state.currentGame==='lantern_archive')tickLanternArchive(dt,t);
+            else if(state.currentGame==='sky_courier')tickSkyCourier(dt,t);
+            else if(state.currentGame==='crystal_cave')tickCrystalCave(dt,t);
+            else if(state.currentGame==='robot_garden')tickRobotGarden(dt,t);
+        }
+
         // ----------------------------------------------------------------------------
-        // 13. ИНТЕРФЕЙС КАТАЛОГА 12 ИГР, СКИНОВ И HUD
+        // 13. ИНТЕРФЕЙС КАТАЛОГА 17 ИГР, СКИНОВ И HUD
         // ----------------------------------------------------------------------------
         function renderGamesGrid() {
             const grid = document.getElementById('gamesGrid');
@@ -4274,8 +5622,8 @@
         }
 
         function selectSkin(skinId) {
-            state.selectedSkinId = skinId;
             const skin = SKINS.find(s => s.id === skinId) || SKINS[0];
+            state.selectedSkinId = skin.id;
             document.getElementById('currentSkinLabel').textContent = skin.name;
             document.getElementById('lobbySkinEmoji').textContent = skin.icon;
             document.getElementById('previewSkinName').textContent = skin.name;
@@ -4300,9 +5648,14 @@
             if (tabName === 'avatar') setTimeout(resizePreviewCanvas, 40);
         }
 
+        function setTextIfChanged(element, value) {
+            const text = String(value);
+            if (element.textContent !== text) element.textContent = text;
+        }
+
         function updateHudUI() {
-            document.getElementById('hudCoins').textContent = state.coins;
-            document.getElementById('lobbyCoins').textContent = state.coins;
+            setTextIfChanged(document.getElementById('hudCoins'), state.coins);
+            setTextIfChanged(document.getElementById('lobbyCoins'), state.coins);
 
             const stat1 = document.getElementById('hudModeStat1');
             const stat2 = document.getElementById('hudModeStat2');
@@ -4311,57 +5664,77 @@
 
             const g = state.currentGame;
             if (g === 'obby') {
-                stat1.textContent = `🚩 Этап: ${state.checkpointIndex} / 6`;
-                stat2.textContent = 'Obby Башня';
-                mobIcon.textContent = '⚡'; mobLabel.textContent = 'Действие';
+                setTextIfChanged(stat1, `🚩 Этап: ${state.checkpointIndex} / 6`);
+                setTextIfChanged(stat2, 'Obby Башня');
+                setTextIfChanged(mobIcon, '⚡'); setTextIfChanged(mobLabel, 'Действие');
             } else if (g === 'jailbreak') {
-                stat1.textContent = modeData.bankRobbed ? '💰 Банк ограблен!' : (modeData.escaped ? '🚨 Побег!' : '🔒 В тюрьме');
-                stat2.textContent = modeData.inCar ? 'За рулём' : 'Джейлбрейк';
-                mobIcon.textContent = modeData.inCar ? '🚪' : '🔓'; mobLabel.textContent = modeData.inCar ? 'Выйти' : 'Взлом/Авто';
+                setTextIfChanged(stat1, modeData.bankRobbed ? '💰 Банк ограблен!' : (modeData.escaped ? '🚨 Побег!' : '🔒 В тюрьме'));
+                setTextIfChanged(stat2, modeData.inCar ? 'За рулём' : 'Джейлбрейк');
+                setTextIfChanged(mobIcon, modeData.inCar ? '🚪' : '🔓'); setTextIfChanged(mobLabel, modeData.inCar ? 'Выйти' : 'Взлом/Авто');
             } else if (g === 'steal_egg') {
-                stat1.textContent = `⚡ Скор: ${Math.round(modeData.playerSpeedStat || 12)}`;
-                stat2.textContent = modeData.carriedEgg ? '🥚 Неси яйцо!' : 'Safe Zone';
-                mobIcon.textContent = '🥚'; mobLabel.textContent = 'Украсть';
+                setTextIfChanged(stat1, `⚡ Скор: ${Math.round(modeData.playerSpeedStat || 12)}`);
+                setTextIfChanged(stat2, modeData.carriedEgg ? '🥚 Неси яйцо!' : 'Safe Zone');
+                setTextIfChanged(mobIcon, '🥚'); setTextIfChanged(mobLabel, 'Украсть');
             } else if (g === 'shooter') {
-                stat1.textContent = `🎯 Фраги: ${modeData.kills || 0}`;
-                stat2.textContent = `❤️ HP: ${Math.max(0, player.hp)}`;
-                mobIcon.textContent = '🔫'; mobLabel.textContent = 'Огонь';
+                setTextIfChanged(stat1, `🎯 Фраги: ${modeData.kills || 0}`);
+                setTextIfChanged(stat2, `❤️ HP: ${Math.max(0, player.hp)}`);
+                setTextIfChanged(mobIcon, '🔫'); setTextIfChanged(mobLabel, 'Огонь');
             } else if (g === 'treasure') {
-                stat1.textContent = `⛏️ Лопата Ур.${modeData.shovelLevel || 1}`;
-                stat2.textContent = 'Пляж кладов';
-                mobIcon.textContent = '⛏️'; mobLabel.textContent = 'Копать';
+                setTextIfChanged(stat1, `⛏️ Лопата Ур.${modeData.shovelLevel || 1}`);
+                setTextIfChanged(stat2, 'Пляж кладов');
+                setTextIfChanged(mobIcon, '⛏️'); setTextIfChanged(mobLabel, 'Копать');
             } else if (g === 'mountain') {
-                stat1.textContent = (modeData.toolIndex || 0) === 0 ? '⛏️ Ледоруб' : '🪝 Крюк';
-                stat2.textContent = `Высота: ${Math.max(0, Math.round(player.pos.y))}м`;
-                mobIcon.textContent = (modeData.toolIndex || 0) === 0 ? '💥' : '🪝';
-                mobLabel.textContent = (modeData.toolIndex || 0) === 0 ? 'Ломать' : 'Крюк';
+                setTextIfChanged(stat1, (modeData.toolIndex || 0) === 0 ? '⛏️ Ледоруб' : '🪝 Крюк');
+                setTextIfChanged(stat2, `Высота: ${Math.max(0, Math.round(player.pos.y))}м`);
+                setTextIfChanged(mobIcon, (modeData.toolIndex || 0) === 0 ? '💥' : '🪝');
+                setTextIfChanged(mobLabel, (modeData.toolIndex || 0) === 0 ? 'Ломать' : 'Крюк');
             } else if (g === 'horror') {
-                stat1.textContent = `🔑 Ключи: ${modeData.keysFound || 0} / 4`;
-                stat2.textContent = 'Особняк-Хоррор';
-                mobIcon.textContent = '🔑'; mobLabel.textContent = 'Действие';
+                setTextIfChanged(stat1, `🔑 Ключи: ${modeData.keysFound || 0} / 4`);
+                setTextIfChanged(stat2, 'Особняк-Хоррор');
+                setTextIfChanged(mobIcon, '🔑'); setTextIfChanged(mobLabel, 'Действие');
             } else if (g === 'tycoon') {
-                stat1.textContent = `💰 +${modeData.incomePerSec || 1}/с (Сбор: ${modeData.pendingCash || 0})`;
+                setTextIfChanged(stat1, `💰 +${modeData.incomePerSec || 1}/с (Сбор: ${modeData.pendingCash || 0})`);
                 const built = (modeData.pads || []).filter(p => p.bought).length;
-                stat2.textContent = `🏰 Построено: ${built} / 6`;
-                mobIcon.textContent = '🏗️'; mobLabel.textContent = 'Строить';
+                setTextIfChanged(stat2, `🏰 Построено: ${built} / 6`);
+                setTextIfChanged(mobIcon, '🏗️'); setTextIfChanged(mobLabel, 'Строить');
             } else if (g === 'bloxcraft') {
                 const bt = (modeData.blockTypes || [])[modeData.selectedBlockIdx || 0];
-                stat1.textContent = modeData.toolMode === 'place' ? `🧱 Ставить: ${bt ? bt.name : ''}` : '⛏️ Режим: Ломать';
-                stat2.textContent = `BloxCraft 3D`;
-                mobIcon.textContent = modeData.toolMode === 'place' ? '🧱' : '⛏️';
-                mobLabel.textContent = modeData.toolMode === 'place' ? 'Ставить' : 'Ломать';
+                setTextIfChanged(stat1, modeData.toolMode === 'place' ? `🧱 Ставить: ${bt ? bt.name : ''}` : '⛏️ Режим: Ломать');
+                setTextIfChanged(stat2, 'Тап — блок • Свайп — камера');
+                setTextIfChanged(mobIcon, modeData.toolMode === 'place' ? '🧱' : '⛏️');
+                setTextIfChanged(mobLabel, modeData.toolMode === 'place' ? 'Ставить' : 'Ломать');
             } else if (g === 'jupiter_keys') {
-                stat1.textContent = `🔑 Ключей: ${modeData.keysDestroyed || 0} • Волна ${modeData.wave || 1}`;
-                stat2.textContent = `❤️ ${player.hp} HP${modeData.combo > 1 ? ' • 🔥 x' + modeData.combo : ''}`;
-                mobIcon.textContent = '⚡'; mobLabel.textContent = 'Лазер';
+                setTextIfChanged(stat1, `🔑 Ключей: ${modeData.keysDestroyed || 0} • Волна ${modeData.wave || 1}`);
+                setTextIfChanged(stat2, `❤️ ${player.hp} HP${modeData.combo > 1 ? ' • 🔥 x' + modeData.combo : ''}`);
+                setTextIfChanged(mobIcon, '⚡'); setTextIfChanged(mobLabel, 'Лазер');
             } else if (g === 'glass_bridge') {
-                stat1.textContent = `🌉 Мост 3D • Высота ${Math.round(player.pos.y)}м`;
-                stat2.textContent = 'Угадай стекло!';
-                mobIcon.textContent = '💎'; mobLabel.textContent = 'Прыжок';
+                setTextIfChanged(stat1, `🌉 Мост 3D • Высота ${Math.round(player.pos.y)}м`);
+                setTextIfChanged(stat2, 'Угадай стекло!');
+                setTextIfChanged(mobIcon, '💎'); setTextIfChanged(mobLabel, 'Прыжок');
+            } else if (g === 'jupiter_surface') {
+                setTextIfChanged(stat1, `🔑 ${modeData.defeated}/20 • Волна ${modeData.wave}${modeData.won?' • ПОБЕДА':''}`);
+                setTextIfChanged(stat2, `❤️ ${player.hp} HP • ⚡ ${modeData.ammo} • ${pulseTypes[modeData.energy].name}`);
+                setTextIfChanged(mobIcon, '⚡'); setTextIfChanged(mobLabel, 'Импульс / E');
+            } else if (g === 'lantern_archive') {
+                setTextIfChanged(stat1, `🚪 Дверь ${modeData.room}/100${modeData.completed?' • ФИНИШ':''}`);
+                setTextIfChanged(stat2, `❤️ ${player.hp} HP • ${modeData.doneSeal?'Печать снята':'Найди печать'}`);
+                setTextIfChanged(mobIcon, '🚪'); setTextIfChanged(mobLabel, 'Действие');
+            } else if (g === 'sky_courier') {
+                setTextIfChanged(stat1, `📦 Доставки ${modeData.delivered}/6`);
+                setTextIfChanged(stat2, modeData.won?'🏆 Все доставлены':modeData.next===0?'Забери почту':'Остров '+modeData.next);
+                setTextIfChanged(mobIcon, '📦'); setTextIfChanged(mobLabel, 'Доставка');
+            } else if (g === 'crystal_cave') {
+                setTextIfChanged(stat1, `💎 Кристаллы ${modeData.found}/6`);
+                setTextIfChanged(stat2, modeData.won?'🏆 Выход открыт':modeData.found===6?'Иди к выходу':'Исследуй пещеру');
+                setTextIfChanged(mobIcon, '💎'); setTextIfChanged(mobLabel, 'Забрать');
+            } else if (g === 'robot_garden') {
+                setTextIfChanged(stat1, `🤖 Роботы ${modeData.repaired}/6`);
+                setTextIfChanged(stat2, modeData.won?'🏆 Сад восстановлен':modeData.carrying?'🔋 Батарея в руках':'Возьми батарею');
+                setTextIfChanged(mobIcon, '🔋'); setTextIfChanged(mobLabel, 'Действие');
             } else if (g === 'moon_parkour') {
-                stat1.textContent = `🌙 Этап: ${state.checkpointIndex} / 6`;
-                stat2.textContent = 'Низкая грав.';
-                mobIcon.textContent = '🚀'; mobLabel.textContent = 'Действие';
+                setTextIfChanged(stat1, `🌙 Этап: ${state.checkpointIndex} / 6`);
+                setTextIfChanged(stat2, 'Низкая грав.');
+                setTextIfChanged(mobIcon, '🚀'); setTextIfChanged(mobLabel, 'Действие');
             }
         }
 
@@ -4372,7 +5745,9 @@
             enterFullscreenAndLandscape(state.isMobileActive);
 
             state.isPlaying = true;
+            gameElapsed = 0;
             buildGameWorld(gameId);
+            restartRenderSchedule();
 
             document.getElementById('lobbyOverlay').classList.add('hidden');
             document.getElementById('gameHud').classList.remove('hidden');
@@ -4388,7 +5763,11 @@
 
         function openLobby(defaultTab = 'games') {
             sfx.click();
+            resetInput();
+            setContextPrompt(false);
+            flushContextPrompt();
             state.isPlaying = false;
+            restartRenderSchedule();
             document.getElementById('lobbyOverlay').classList.remove('hidden');
             document.getElementById('gameHud').classList.add('hidden');
             document.getElementById('mobileControls').classList.add('hidden');
@@ -4404,15 +5783,18 @@
         document.getElementById('btnOpenLobby').addEventListener('click', () => openLobby('games'));
         document.getElementById('btnQuickSkins').addEventListener('click', () => openLobby('avatar'));
         document.getElementById('btnRespawn').addEventListener('click', () => respawnPlayer(true));
-        document.getElementById('btnResumeGame').addEventListener('click', () => {
+        function resumeGame(localGesture = true) {
             sfx.click();
-            enterFullscreenAndLandscape(state.isMobileActive);
+            if(localGesture)enterFullscreenAndLandscape(state.isMobileActive);
+            resetInput();
             state.isPlaying = true;
+            restartRenderSchedule();
             document.getElementById('lobbyOverlay').classList.add('hidden');
             document.getElementById('gameHud').classList.remove('hidden');
             applyControlModeUI();
             checkPortraitOrientationHint();
-        });
+        }
+        document.getElementById('btnResumeGame').addEventListener('click',()=>resumeGame(true));
 
         document.querySelectorAll('.dev-mode-btn').forEach(btn => {
             btn.addEventListener('click', () => {
@@ -4465,31 +5847,69 @@
         // ----------------------------------------------------------------------------
         // 14. ГЛАВНЫЙ ЦИКЛ РЕНДЕРА
         // ----------------------------------------------------------------------------
-        const clock = new THREE.Clock();
+        let frameId = null;
+        let lobbyTimer = null;
+        let previousFrame = null;
+        let gameElapsed = 0;
+        let lobbyElapsed = 0;
+        const LOBBY_INTERVAL = 1000 / 15;
 
-        function animate() {
-            requestAnimationFrame(animate);
-            const dt = Math.min(clock.getDelta(), 0.05);
-            const elapsed = clock.getElapsedTime();
+        function scheduleFrame() {
+            if (document.hidden || frameId !== null || lobbyTimer !== null) return;
+            if (state.isPlaying) {
+                frameId = requestAnimationFrame(animate);
+            } else {
+                lobbyTimer = setTimeout(() => {
+                    lobbyTimer = null;
+                    if (!document.hidden) frameId = requestAnimationFrame(animate);
+                }, LOBBY_INTERVAL);
+            }
+        }
+
+        function animate(now) {
+            frameId = null;
+            if (document.hidden) return;
+            const rawDt = previousFrame === null ? 0 : Math.max(0, (now - previousFrame) / 1000);
+            previousFrame = now;
 
             if (state.isPlaying) {
-                updatePhysics(dt, elapsed);
+                const dt = Math.min(rawDt, 0.05);
+                gameElapsed += dt;
+                updatePhysics(dt, gameElapsed);
+                flushContextPrompt();
                 renderer.render(scene, camera);
             } else {
+                const remoteFrame=remotePad.sample();
+                if(remoteFrame.events.full)remoteFullscreen();
+                if(remoteFrame.events.start&&!document.getElementById('btnResumeGame').classList.contains('hidden')){
+                    resumeGame(false);
+                    scheduleFrame();
+                    return;
+                }
+                const dt = Math.min(rawDt, 0.1);
+                lobbyElapsed += dt;
                 camState.yaw += 0.14 * dt;
-                if (playerRig) animateCharacter(playerRig, elapsed, 0, true, false);
+                if (playerRig) animateCharacter(playerRig, lobbyElapsed, 0, true, false);
                 updateCamera();
                 renderer.render(scene, camera);
-
                 const avatarTab = document.getElementById('tab-avatar');
                 if (avatarTab && !avatarTab.classList.contains('hidden') && previewRenderer && previewRig) {
                     if (!isDraggingPreview) previewYaw += 0.45 * dt;
                     previewRig.root.rotation.y = previewYaw;
-                    animateCharacter(previewRig, elapsed, 0.25, true, false);
+                    animateCharacter(previewRig, lobbyElapsed, 0.25, true, false);
                     previewRenderer.render(previewScene, previewCamera);
                 }
             }
+            scheduleFrame();
         }
+
+        function restartRenderSchedule() {
+            if (frameId !== null) cancelAnimationFrame(frameId);
+            if (lobbyTimer !== null) clearTimeout(lobbyTimer);
+            frameId = lobbyTimer = previousFrame = null;
+            if (renderer && !document.hidden) frameId = requestAnimationFrame(animate);
+        }
+        document.addEventListener('visibilitychange', restartRenderSchedule);
 
         window.onload = () => {
             detectDeviceType();
@@ -4499,8 +5919,22 @@
             selectSkin(state.selectedSkinId);
             updateHudUI();
             updateFullscreenButtonsUI();
-            animate();
+            restartRenderSchedule();
         };
+        Object.assign(window,{state,enterFullscreenAndLandscape,dismissPortraitHint,restartCurrentGame,
+            openLobby,toggleFullscreenMode,switchTab,launchGame});
+        if(document.readyState==='complete')window.onload();
+      };
+      if(window.THREE)bootBloxverse();
+      else window.BV_THREE_READY.then(ok=>{
+          if(ok)bootBloxverse();
+          else {
+              const panel=document.getElementById('bvHostStatus');
+              panel.textContent='Three.js не загрузился. Проверь интернет и перезагрузи страницу.';
+              document.getElementById('gamesGrid').textContent='Не удалось загрузить 3D-движок Three.js.';
+          }
+      });
+    }
     </script>
 </body>
 </html>
